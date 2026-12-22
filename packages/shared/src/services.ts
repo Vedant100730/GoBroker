@@ -2,6 +2,7 @@ import {
   demoUsers,
   mockEnquiries,
   mockNotifications,
+  mockOwnerListings,
   mockProperties,
   mockVisits,
 } from './mocks';
@@ -18,6 +19,7 @@ import type {
   DemoUser,
   Enquiry,
   Notification,
+  OwnerListing,
   Property,
   VisitRequest,
 } from './types';
@@ -58,6 +60,7 @@ export interface PropertyService {
   search(input?: PropertySearchInput): Promise<Property[]>;
   getById(id: string): Promise<Property | undefined>;
   getFeatured(): Promise<Property[]>;
+  getOwnerListings(ownerId: string): Promise<OwnerListing[]>;
 }
 export interface EnquiryService {
   listForUser(userId: string): Promise<Enquiry[]>;
@@ -172,6 +175,10 @@ export const mockPropertyService: PropertyService = {
   },
   async getFeatured() {
     return request(mockProperties.slice(0, 6), []);
+  },
+  async getOwnerListings(ownerId) {
+    void ownerId;
+    return request(mockOwnerListings, []);
   },
 };
 

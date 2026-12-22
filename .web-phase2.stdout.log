@@ -1,0 +1,41 @@
+
+  VITE v7.3.8  ready in 445 ms
+
+  ➜  Local:   http://localhost:5175/
+  ➜  Network: http://172.20.160.1:5175/
+  ➜  Network: http://192.168.29.196:5175/
+  ➜  press h + enter to show help
+5:31:38 pm [vite] (client) ✨ new dependencies optimized: zod
+5:31:38 pm [vite] (client) ✨ optimized dependencies changed. reloading
+5:33:18 pm [vite] (client) hmr update /src/components/ui.tsx
+5:33:18 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:33:19 pm [vite] (client) hmr update /src/styles.css
+5:36:28 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:41:21 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:41:21 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:41:35 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:41:41 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:42:30 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:51:20 pm [vite] (client) hmr update /src/main.tsx
+5:51:20 pm [vite] (client) hmr invalidate /src/main.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:51:20 pm [vite] (client) page reload src/main.tsx
+5:52:13 pm [vite] (client) hmr update /src/styles.css
+5:52:44 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:52:45 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:53:12 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:53:17 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx, /src/features/dashboard/Dashboards.tsx
+5:53:18 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:53:24 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:53:56 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:53:56 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx
+5:53:56 pm [vite] (client) hmr update /src/features/auth/AuthScreens.tsx, /src/features/dashboard/Dashboards.tsx
+5:54:28 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:54:47 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:54:49 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:55:41 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:57:40 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:57:45 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:58:55 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:59:02 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:59:03 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx
+5:59:37 pm [vite] (client) hmr update /src/features/dashboard/Dashboards.tsx

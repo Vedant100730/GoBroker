@@ -22,6 +22,7 @@ Items below are deliberately unresolved. Do not infer business rules from the UI
 - What listing photo limits, file rules, expiry, renewal, and listing-count rules apply?
 - Which exact address and location details may be shown publicly?
 - What are account recovery/reset-password behaviours and endpoints?
+- What OTP resend cooldown duration and attempt limits should the UI show? Phase 2 currently uses a 30-second demo cooldown pending approval.
 - What are the cancellation and status-transition rules for enquiries and visits?
 - Are paid plans, services, maps, saved alerts, or chat excluded from MVP? The spec lists several as out of scope or TBD; approval is needed before inclusion.
 - What is the SEO strategy for public listing pages given the approved Vite/React stack and no Next.js?

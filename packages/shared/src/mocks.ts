@@ -2,6 +2,7 @@ import type {
   DemoUser,
   Enquiry,
   Notification,
+  OwnerListing,
   Property,
   VisitRequest,
 } from './types';
@@ -81,6 +82,83 @@ export const mockProperties: Property[] = localities.map(
   }),
 );
 
+export const mockOwnerListings: OwnerListing[] = [
+  {
+    id: 'owner-listing-001',
+    title: '2 BHK apartment for rent',
+    purpose: 'rent',
+    type: 'apartment',
+    locality: 'Sample locality A',
+    city: 'Sample city',
+    priceInr: 25000,
+    bedrooms: 2,
+    areaSqFt: 1050,
+    photoCount: 5,
+    postedDaysAgo: 4,
+    status: 'published',
+    imageUrl: '/design-assets/hero.png',
+    views: 96,
+    enquiryCount: 2,
+  },
+  {
+    id: 'owner-listing-002',
+    title: 'Independent house for sale',
+    purpose: 'buy',
+    type: 'house-villa',
+    locality: 'Sample locality C',
+    city: 'Sample city',
+    priceInr: 12000000,
+    bedrooms: 3,
+    areaSqFt: 1750,
+    photoCount: 8,
+    postedDaysAgo: 7,
+    status: 'published',
+    imageUrl: '/design-assets/hero.png',
+    views: 52,
+    enquiryCount: 1,
+  },
+  {
+    id: 'owner-listing-003',
+    title: 'Residential plot for sale',
+    purpose: 'buy',
+    type: 'plot',
+    locality: 'Sample locality D',
+    city: 'Sample city',
+    priceInr: 8500000,
+    areaSqFt: 1400,
+    photoCount: 4,
+    postedDaysAgo: 2,
+    status: 'pending-review',
+    imageUrl: '/design-assets/hero.png',
+    views: 0,
+    enquiryCount: 0,
+  },
+  {
+    id: 'owner-listing-004',
+    title: '1 BHK apartment for rent',
+    purpose: 'rent',
+    type: 'apartment',
+    locality: 'Sample locality B',
+    city: 'Sample city',
+    priceInr: 18000,
+    bedrooms: 1,
+    areaSqFt: 700,
+    photoCount: 3,
+    postedDaysAgo: 1,
+    status: 'rejected',
+    imageUrl: '/design-assets/hero.png',
+    views: 0,
+    enquiryCount: 0,
+    rejectionReason: 'Rejected: add clearer photos, then resubmit',
+  },
+];
+
+mockProperties[0]!.priceInr = 25000;
+mockProperties[1]!.priceInr = 8500000;
+mockProperties[2]!.priceInr = 12000000;
+mockProperties[2]!.title = 'Independent house';
+mockProperties[2]!.status = 'sold';
+
 export const mockEnquiries: Enquiry[] = [
   {
     id: 'enquiry-001',
@@ -97,7 +175,7 @@ export const mockEnquiries: Enquiry[] = [
     seekerId: 'user-buyer',
     ownerId: 'user-owner',
     message: 'Is a visit available this weekend?',
-    status: 'visit-requested',
+    status: 'responded',
     createdAt: '2026-12-02T09:00:00Z',
   },
 ];

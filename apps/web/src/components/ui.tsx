@@ -105,9 +105,15 @@ export function PhoneField({
 }: PhoneFieldProps) {
   return (
     <div className="gb-field">
-      <label className="gb-label" htmlFor="phone-number">
-        {label}
-      </label>
+      {label ? (
+        <label className="gb-label" htmlFor="phone-number">
+          {label}
+        </label>
+      ) : (
+        <label className="sr-only" htmlFor="phone-number">
+          Mobile number
+        </label>
+      )}
       <div className={`gb-phone ${error ? 'gb-input--error' : ''}`}>
         <span className="gb-country" aria-label="India, country code plus 91">
           <span aria-hidden="true">🇮🇳</span>
@@ -206,7 +212,15 @@ export function StatusPill({ status }: { status: ListingStatus }) {
   );
 }
 
-export function Header({ compact = false }: { compact?: boolean }) {
+export function Header({
+  compact = false,
+  onLogin,
+  onPostProperty,
+}: {
+  compact?: boolean;
+  onLogin?: () => void;
+  onPostProperty?: () => void;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className={`gb-header ${compact ? 'gb-header--compact' : ''}`}>
@@ -228,8 +242,10 @@ export function Header({ compact = false }: { compact?: boolean }) {
         <Link to="/rent">Rent</Link>
         <Link to="/sell">Sell</Link>
         <Link to="/services">Services</Link>
-        <Button variant="outline">+ Post Property</Button>
-        <Button>Login / Sign Up</Button>
+        <Button variant="outline" onClick={onPostProperty}>
+          + Post Property
+        </Button>
+        <Button onClick={onLogin}>Login / Sign Up</Button>
       </nav>
     </header>
   );

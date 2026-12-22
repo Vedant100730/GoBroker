@@ -42,6 +42,12 @@ export interface Property {
   imageUrl: string;
 }
 
+export interface OwnerListing extends Property {
+  views: number;
+  enquiryCount: number;
+  rejectionReason?: string;
+}
+
 export interface Enquiry {
   id: string;
   propertyId: string;
