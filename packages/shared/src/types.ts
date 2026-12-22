@@ -1,0 +1,95 @@
+export type UserRole =
+  'buyer' | 'tenant' | 'owner' | 'broker' | 'builder' | 'admin' | 'moderator';
+export type PropertyPurpose = 'buy' | 'rent';
+export type PropertyType = 'apartment' | 'house-villa' | 'plot';
+export type ListingStatus =
+  | 'draft'
+  | 'pending-review'
+  | 'published'
+  | 'rejected'
+  | 'paused'
+  | 'expired'
+  | 'sold'
+  | 'rented';
+export type EnquiryStatus =
+  'new' | 'viewed' | 'responded' | 'visit-requested' | 'closed' | 'spam';
+export type VisitStatus =
+  'requested' | 'accepted' | 'declined' | 'alternate-proposed' | 'cancelled';
+
+export interface DemoUser {
+  id: string;
+  name: string;
+  email?: string;
+  mobile?: string;
+  roles: UserRole[];
+  activeRole: UserRole;
+}
+
+export interface Property {
+  id: string;
+  title: string;
+  purpose: PropertyPurpose;
+  type: PropertyType;
+  locality: string;
+  city: string;
+  priceInr: number;
+  bedrooms?: number;
+  areaSqFt: number;
+  furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished';
+  photoCount: number;
+  postedDaysAgo: number;
+  status: ListingStatus;
+  imageUrl: string;
+}
+
+export interface Enquiry {
+  id: string;
+  propertyId: string;
+  seekerId: string;
+  ownerId: string;
+  message: string;
+  status: EnquiryStatus;
+  createdAt: string;
+}
+export interface VisitRequest {
+  id: string;
+  propertyId: string;
+  seekerId: string;
+  ownerId: string;
+  requestedSlots: string[];
+  status: VisitStatus;
+}
+export interface Notification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+}
+export interface AuditEvent {
+  id: string;
+  actorId: string;
+  action: string;
+  targetId: string;
+  reason: string;
+  createdAt: string;
+}
+export interface ApiMeta {
+  requestId: string;
+}
+export interface ApiSuccess<T> {
+  success: true;
+  data: T;
+  meta: ApiMeta;
+}
+export interface ApiFailure {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    fieldErrors?: Record<string, string[]>;
+  };
+  meta: ApiMeta;
+}
+export type ApiResult<T> = ApiSuccess<T> | ApiFailure;

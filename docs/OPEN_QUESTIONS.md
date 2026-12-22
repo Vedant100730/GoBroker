@@ -1,0 +1,31 @@
+# Open questions and pending approvals
+
+Items below are deliberately unresolved. Do not infer business rules from the UI or mock data.
+
+## Brand and assets
+
+- Approve the supplied `docs/design/assets/logo-mark.svg` as the official logo mark. It is temporary and must remain unchanged until approval.
+- Supply or approve Google's official sign-in branding asset. The current Phase 0 baseline uses a text-only “Continue with Google” button.
+- Confirm the auth hero claims (“Zero Brokerage”, “Verified Listings”, and “Faster & Easier”) in writing before they appear in a customer-facing screen.
+
+## Roles and account behaviour
+
+- Are Broker / Agent and Builder accounts enabled, self-registered, or subject to admin approval?
+- Can one account hold multiple roles, and what are the permitted role-switching rules?
+- What are Admin versus Moderator permissions?
+
+## Marketplace policies
+
+- Which launch cities and property categories are supported? Is commercial property excluded?
+- What is the public phone-number reveal and contact policy?
+- What verification claims, if any, can the product make, and what process supports them?
+- What listing photo limits, file rules, expiry, renewal, and listing-count rules apply?
+- Which exact address and location details may be shown publicly?
+- What are account recovery/reset-password behaviours and endpoints?
+- What are the cancellation and status-transition rules for enquiries and visits?
+- Are paid plans, services, maps, saved alerts, or chat excluded from MVP? The spec lists several as out of scope or TBD; approval is needed before inclusion.
+- What is the SEO strategy for public listing pages given the approved Vite/React stack and no Next.js?
+
+## Mobile navigation
+
+- Approve the proposed bottom tabs: Home, Search, Saved, Activity, Profile. They are not approved for implementation until a decision is recorded.

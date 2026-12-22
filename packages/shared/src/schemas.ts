@@ -1,0 +1,48 @@
+import { z } from 'zod';
+
+export const mobileSchema = z
+  .string()
+  .regex(/^\d{10}$/, 'Enter a valid 10-digit mobile number');
+export const emailSchema = z.email('Enter a valid email address');
+export const passwordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters');
+export const otpSchema = z.string().regex(/^\d{6}$/, 'Enter the 6-digit OTP');
+
+export const loginSchema = z.discriminatedUnion('method', [
+  z.object({ method: z.literal('mobile'), mobile: mobileSchema }),
+  z.object({
+    method: z.literal('email'),
+    email: emailSchema,
+    password: passwordSchema,
+  }),
+]);
+
+export const registrationSchema = z.object({
+  fullName: z.string().trim().min(2, 'Enter your full name'),
+  email: emailSchema,
+  password: passwordSchema,
+});
+export const propertySearchSchema = z
+  .object({
+    location: z.string().trim().optional(),
+    purpose: z.enum(['buy', 'rent']).optional(),
+    type: z.enum(['apartment', 'house-villa', 'plot']).optional(),
+    minPrice: z.number().nonnegative().optional(),
+    maxPrice: z.number().nonnegative().optional(),
+    bedrooms: z.number().int().positive().optional(),
+  })
+  .refine(
+    (value) =>
+      value.minPrice === undefined ||
+      value.maxPrice === undefined ||
+      value.minPrice <= value.maxPrice,
+    {
+      path: ['maxPrice'],
+      message: 'Maximum price must be at least the minimum price',
+    },
+  );
+
+export type LoginInput = z.infer<typeof loginSchema>;
+export type RegistrationInput = z.infer<typeof registrationSchema>;
+export type PropertySearchInput = z.infer<typeof propertySearchSchema>;

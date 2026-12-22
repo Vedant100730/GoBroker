@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "GoBroker",
+    "slug": "gobroker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true
+  }
+}
