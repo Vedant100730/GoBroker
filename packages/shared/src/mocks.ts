@@ -1,5 +1,9 @@
 import type {
   DemoUser,
+  AdminContentItem,
+  AdminReport,
+  AdminTaxonomyItem,
+  AdminUserRecord,
   Enquiry,
   Notification,
   OwnerListing,
@@ -28,6 +32,13 @@ export const demoUsers: DemoUser[] = [
     email: 'admin@example.com',
     roles: ['admin'],
     activeRole: 'admin',
+  },
+  {
+    id: 'user-moderator',
+    name: 'Demo Moderator',
+    email: 'moderator@example.com',
+    roles: ['moderator'],
+    activeRole: 'moderator',
   },
 ];
 
@@ -153,6 +164,12 @@ export const mockOwnerListings: OwnerListing[] = [
   },
 ];
 
+export const mockModerationQueue: OwnerListing[] = [
+  { id: 'review-001', title: '2 BHK apartment for rent', purpose: 'rent', type: 'apartment', locality: 'Sample locality A', city: 'Sample city', priceInr: 25000, bedrooms: 2, areaSqFt: 1050, photoCount: 5, postedDaysAgo: 0, status: 'pending-review', imageUrl: '/design-assets/hero.png', views: 0, enquiryCount: 0 },
+  { id: 'review-002', title: 'Independent house for sale', purpose: 'buy', type: 'house-villa', locality: 'Sample locality B', city: 'Sample city', priceInr: 12000000, bedrooms: 3, areaSqFt: 1750, photoCount: 8, postedDaysAgo: 0, status: 'pending-review', imageUrl: '/design-assets/hero.png', views: 0, enquiryCount: 0 },
+  { id: 'review-003', title: 'Residential plot for sale', purpose: 'buy', type: 'plot', locality: 'Sample locality D', city: 'Sample city', priceInr: 8500000, areaSqFt: 1400, photoCount: 4, postedDaysAgo: 1, status: 'pending-review', imageUrl: '/design-assets/hero.png', views: 0, enquiryCount: 0 },
+];
+
 mockProperties[0]!.priceInr = 25000;
 mockProperties[1]!.priceInr = 8500000;
 mockProperties[2]!.priceInr = 12000000;
@@ -198,6 +215,32 @@ export const mockNotifications: Notification[] = [
     read: false,
     createdAt: '2026-12-02T08:00:00Z',
   },
+];
+
+export const mockAdminUsers: AdminUserRecord[] = [
+  { id: 'admin-user-001', name: 'Demo Buyer', email: 'buyer@example.com', role: 'buyer', status: 'active', createdAt: '2026-11-12T09:00:00Z' },
+  { id: 'admin-user-002', name: 'Demo Owner', email: 'owner@example.com', role: 'owner', status: 'active', createdAt: '2026-11-15T11:30:00Z' },
+  { id: 'admin-user-003', name: 'Sample broker', email: 'broker@example.test', role: 'broker', status: 'active', createdAt: '2026-11-18T13:00:00Z' },
+  { id: 'admin-user-004', name: 'Sample tenant', email: 'tenant@example.test', role: 'tenant', status: 'suspended', createdAt: '2026-11-20T08:20:00Z' },
+];
+
+export const mockAdminReports: AdminReport[] = [
+  { id: 'report-001', reason: 'duplicate listing', propertyId: 'owner-listing-001', details: 'Possible duplicate listing reported by a sample user.', status: 'open' },
+  { id: 'report-002', reason: 'incorrect details', propertyId: 'owner-listing-002', details: 'Reported details may not match the sample listing.', status: 'open' },
+  { id: 'report-003', reason: 'suspected scam', propertyId: 'owner-listing-004', details: 'Sample report awaiting review.', status: 'open' },
+];
+
+export const mockAdminTaxonomy: AdminTaxonomyItem[] = [
+  { id: 'tax-001', category: 'City', label: 'Bengaluru', status: 'active' },
+  { id: 'tax-002', category: 'Locality', label: 'Whitefield', status: 'active' },
+  { id: 'tax-003', category: 'Property type', label: 'Apartment', status: 'active' },
+  { id: 'tax-004', category: 'Amenity', label: 'Parking', status: 'active' },
+];
+
+export const mockAdminContent: AdminContentItem[] = [
+  { id: 'content-001', type: 'Homepage banner', title: 'Find your next home', status: 'published', updatedAt: '2026-11-30' },
+  { id: 'content-002', type: 'FAQ', title: 'How do property visits work?', status: 'published', updatedAt: '2026-11-29' },
+  { id: 'content-003', type: 'Static page', title: 'Listing policy', status: 'draft', updatedAt: '2026-11-27' },
 ];
 
 export const formatInr = (value: number): string => {

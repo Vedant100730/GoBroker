@@ -1,10 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-
-function App() {
-  return <main><h1>GoBroker Admin</h1><p>Frontend foundation is ready.</p></main>;
-}
+import { AdminApp } from './AdminApp';
+import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><App /></React.StrictMode>,
+  <React.StrictMode><AdminApp /></React.StrictMode>,
 );

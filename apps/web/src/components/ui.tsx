@@ -201,6 +201,7 @@ const statusInfo: Record<ListingStatus, { label: string; tone: string }> = {
   expired: { label: 'Expired', tone: 'neutral' },
   sold: { label: 'Sold', tone: 'purple' },
   rented: { label: 'Rented', tone: 'purple' },
+  removed: { label: 'Removed', tone: 'neutral' },
 };
 export function StatusPill({ status }: { status: ListingStatus }) {
   const info = statusInfo[status];

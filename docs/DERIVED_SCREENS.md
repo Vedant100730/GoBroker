@@ -11,7 +11,13 @@ The following screens have no design export in `docs/design/`. Their layouts sho
 
 ## Admin
 
-- Users and user detail; listing moderation queue and review; reports; taxonomy/configuration; content management; audit log.
+These screens follow the admin shell established by A2 and are ready for design approval:
+
+- Users list and user detail, including account suspension/reactivation with a required reason.
+- Listing moderation queue and listing review, including approve, reject, request edits, pause and remove actions.
+- Report review and resolution, taxonomy/configuration, content management, and the audit log.
+
+Destructive or state-changing actions open a confirmation dialog. Actions that require reasons collect one before they can run. Successful actions append an entry to the mock audit log. The demo role split (moderators review listings and reports; admins also manage users, taxonomy and content) is recorded in `OPEN_QUESTIONS.md` for approval.
 
 ## Mobile
 

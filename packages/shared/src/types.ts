@@ -10,7 +10,8 @@ export type ListingStatus =
   | 'paused'
   | 'expired'
   | 'sold'
-  | 'rented';
+  | 'rented'
+  | 'removed';
 export type EnquiryStatus =
   'new' | 'viewed' | 'responded' | 'visit-requested' | 'closed' | 'spam';
 export type VisitStatus =
@@ -80,6 +81,38 @@ export interface AuditEvent {
   targetId: string;
   reason: string;
   createdAt: string;
+}
+
+export interface AdminUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  role: 'buyer' | 'tenant' | 'owner' | 'broker' | 'builder' | 'admin' | 'moderator';
+  status: 'active' | 'suspended';
+  createdAt: string;
+}
+
+export interface AdminReport {
+  id: string;
+  reason: 'duplicate listing' | 'incorrect details' | 'suspected scam' | 'other';
+  propertyId: string;
+  details: string;
+  status: 'open' | 'resolved';
+}
+
+export interface AdminTaxonomyItem {
+  id: string;
+  category: 'City' | 'Locality' | 'Property type' | 'Amenity';
+  label: string;
+  status: 'active' | 'inactive';
+}
+
+export interface AdminContentItem {
+  id: string;
+  type: 'Homepage banner' | 'FAQ' | 'Static page';
+  title: string;
+  status: 'published' | 'draft';
+  updatedAt: string;
 }
 export interface ApiMeta {
   requestId: string;

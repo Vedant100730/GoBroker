@@ -13,6 +13,8 @@ Items below are deliberately unresolved. Do not infer business rules from the UI
 - Are Broker / Agent and Builder accounts enabled, self-registered, or subject to admin approval?
 - Can one account hold multiple roles, and what are the permitted role-switching rules?
 - What are Admin versus Moderator permissions?
+- The Phase 4 demo permission split lets Moderators review listings and resolve reports. Admins can also manage users, taxonomy, and content. Confirm this demonstration policy before production.
+- The derived admin panel includes `moderator@example.com` with the demo password `Demo@1234` to exercise the Moderator view. Confirm whether a moderator demo account should be retained.
 
 ## Marketplace policies
 

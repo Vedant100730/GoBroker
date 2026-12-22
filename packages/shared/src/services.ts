@@ -1,8 +1,13 @@
 import {
   demoUsers,
   mockEnquiries,
+  mockAdminContent,
+  mockAdminReports,
+  mockAdminTaxonomy,
+  mockAdminUsers,
   mockNotifications,
   mockOwnerListings,
+  mockModerationQueue,
   mockProperties,
   mockVisits,
 } from './mocks';
@@ -16,6 +21,10 @@ import {
 } from './schemas';
 import type {
   AuditEvent,
+  AdminContentItem,
+  AdminReport,
+  AdminTaxonomyItem,
+  AdminUserRecord,
   DemoUser,
   Enquiry,
   Notification,
@@ -82,6 +91,15 @@ export interface NotificationService {
 }
 export interface AdminService {
   listPending(): Promise<Property[]>;
+  getDashboardSummary(): Promise<{ users: number; activeListings: number; pendingListings: number; enquiries: number; openReports: number; enquiriesByDay: number[] }>;
+  getReports(): Promise<AdminReport[]>;
+  resolveReport(actorId: string, reportId: string, reason: string): Promise<AuditEvent>;
+  getUsers(query?: string): Promise<AdminUserRecord[]>;
+  setUserStatus(actorId: string, userId: string, status: 'active' | 'suspended', reason: string): Promise<AuditEvent>;
+  getTaxonomy(): Promise<AdminTaxonomyItem[]>;
+  setTaxonomyStatus(actorId: string, itemId: string, status: 'active' | 'inactive', reason: string): Promise<AuditEvent>;
+  getContent(): Promise<AdminContentItem[]>;
+  setContentStatus(actorId: string, contentId: string, status: 'published' | 'draft', reason: string): Promise<AuditEvent>;
   moderate(
     actorId: string,
     propertyId: string,
@@ -93,6 +111,10 @@ export interface AdminService {
 
 const favourites = new Map<string, Set<string>>();
 const auditEvents: AuditEvent[] = [];
+const adminUsers = [...mockAdminUsers];
+const adminReports = [...mockAdminReports];
+const adminTaxonomy = [...mockAdminTaxonomy];
+const adminContent = [...mockAdminContent];
 const activeUsers = new Map<string, DemoUser>();
 const serviceError = (message: string): Error => new Error(message);
 
@@ -254,21 +276,73 @@ export const mockNotificationService: NotificationService = {
 
 export const mockAdminService: AdminService = {
   async listPending() {
-    return request(mockProperties.slice(3, 6), []);
+    return request(mockModerationQueue.filter((property) => property.status === 'pending-review'), []);
+  },
+  async getDashboardSummary() {
+    return request({ users: 1240, activeListings: 386, pendingListings: 18, enquiries: 668, openReports: 5, enquiriesByDay: [60, 88, 72, 110, 96, 130, 112] }, { users: 0, activeListings: 0, pendingListings: 0, enquiries: 0, openReports: 0, enquiriesByDay: [] });
+  },
+  async getReports() {
+    return request([...adminReports], []);
+  },
+  async getUsers(query = '') {
+    const filtered = adminUsers.filter((user) => `${user.name} ${user.email} ${user.role}`.toLowerCase().includes(query.toLowerCase()));
+    return request(filtered, []);
+  },
+  async setUserStatus(actorId, userId, status, reason) {
+    if (actorId !== 'user-admin') throw serviceError('This demo role cannot manage users.');
+    if (!reason.trim()) throw serviceError('A reason is required.');
+    const user = adminUsers.find((item) => item.id === userId);
+    if (!user) throw serviceError('User was not found.');
+    user.status = status;
+    return recordAdminAction(actorId, `user.${status === 'suspended' ? 'suspend' : 'reactivate'}`, userId, reason);
+  },
+  async resolveReport(actorId, reportId, reason) {
+    if (!reason.trim()) throw serviceError('A reason is required.');
+    const report = adminReports.find((item) => item.id === reportId);
+    if (!report) throw serviceError('Report was not found.');
+    report.status = 'resolved';
+    return recordAdminAction(actorId, 'report.resolve', reportId, reason);
+  },
+  async getTaxonomy() {
+    return request([...adminTaxonomy], []);
+  },
+  async setTaxonomyStatus(actorId, itemId, status, reason) {
+    if (actorId !== 'user-admin') throw serviceError('This demo role cannot manage taxonomy.');
+    if (!reason.trim()) throw serviceError('A reason is required.');
+    const item = adminTaxonomy.find((entry) => entry.id === itemId);
+    if (!item) throw serviceError('Taxonomy item was not found.');
+    item.status = status;
+    return recordAdminAction(actorId, `taxonomy.${status}`, itemId, reason);
+  },
+  async getContent() {
+    return request([...adminContent], []);
+  },
+  async setContentStatus(actorId, contentId, status, reason) {
+    if (actorId !== 'user-admin') throw serviceError('This demo role cannot manage content.');
+    const item = adminContent.find((entry) => entry.id === contentId);
+    if (!item) throw serviceError('Content item was not found.');
+    item.status = status;
+    return recordAdminAction(actorId, `content.${status}`, contentId, reason);
   },
   async moderate(actorId, propertyId, action, reason) {
-    const event: AuditEvent = {
-      id: `audit-${Date.now()}`,
-      actorId,
-      targetId: propertyId,
-      action,
-      reason,
-      createdAt: new Date().toISOString(),
-    };
-    auditEvents.push(event);
+    if (action !== 'approve' && !reason.trim()) throw serviceError('A reason is required.');
+    const listing = mockModerationQueue.find((item) => item.id === propertyId) ?? mockOwnerListings.find((item) => item.id === propertyId);
+    if (!listing) throw serviceError('Listing was not found.');
+    if (action === 'approve') listing.status = 'published';
+    else if (action === 'reject') { listing.status = 'rejected'; listing.rejectionReason = reason; }
+    else if (action === 'request-edits') { listing.status = 'pending-review'; listing.rejectionReason = reason; }
+    else if (action === 'pause') listing.status = 'paused';
+    else listing.status = 'removed';
+    const event = recordAdminAction(actorId, `listing.${action}`, propertyId, reason);
     return request(event, event);
   },
   async getAuditLog() {
     return request([...auditEvents], []);
   },
 };
+
+function recordAdminAction(actorId: string, action: string, targetId: string, reason: string): AuditEvent {
+  const event: AuditEvent = { id: `audit-${Date.now()}-${auditEvents.length + 1}`, actorId, targetId, action, reason, createdAt: new Date().toISOString() };
+  auditEvents.unshift(event);
+  return event;
+}
