@@ -36,6 +36,7 @@ export interface Property {
   priceInr: number;
   bedrooms?: number;
   areaSqFt: number;
+  amenities?: string[];
   furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished';
   photoCount: number;
   postedDaysAgo: number;
@@ -87,17 +88,29 @@ export interface AdminUserRecord {
   id: string;
   name: string;
   email: string;
-  role: 'buyer' | 'tenant' | 'owner' | 'broker' | 'builder' | 'admin' | 'moderator';
+  role:
+    'buyer' | 'tenant' | 'owner' | 'broker' | 'builder' | 'admin' | 'moderator';
   status: 'active' | 'suspended';
   createdAt: string;
 }
 
 export interface AdminReport {
   id: string;
-  reason: 'duplicate listing' | 'incorrect details' | 'suspected scam' | 'other';
+  reason:
+    'duplicate listing' | 'incorrect details' | 'suspected scam' | 'other';
   propertyId: string;
   details: string;
   status: 'open' | 'resolved';
+}
+
+export interface PropertyReport {
+  id: string;
+  propertyId: string;
+  reporterId: string;
+  reason: string;
+  details: string;
+  status: 'open' | 'resolved';
+  createdAt: string;
 }
 
 export interface AdminTaxonomyItem {

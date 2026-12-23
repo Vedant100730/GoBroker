@@ -4,7 +4,10 @@ The following screens have no design export in `docs/design/`. Their layouts sho
 
 ## Website
 
-- Public home, Buy and Rent search, results, filters, property detail, and static information pages.
+- Public home with Buy/Rent search, recent sample listings, popular sample localities, and footer links.
+- Buy/Rent search and results with URL-backed location, purpose, type, price, BHK, furnishing, area and amenity filters; sort and pagination.
+- Property detail with sample gallery, facts, amenities, owner information, save, share, enquiry, visit-request and report actions.
+- Static information pages and other responsive layouts pending approval.
 - Seeker saved properties, enquiry list/detail, visit requests, notification centre, and account settings.
 - Owner listing wizard, media management, preview, listing detail/manage, enquiries, visit calendar, and edit listing.
 - Responsive layouts outside the supplied desktop frames and W1-m mobile login.

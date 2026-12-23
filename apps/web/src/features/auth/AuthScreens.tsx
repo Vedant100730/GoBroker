@@ -156,6 +156,7 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
     email?: string;
     role?: string;
     userId?: string;
+    returnTo?: string;
   } | null;
   const [mobile, setMobile] = useState(state?.mobile ?? '');
   const [email, setEmail] = useState(state?.email ?? '');
@@ -205,7 +206,9 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
     void runRequest(async () => {
       await mockAuthService.sendOtp(mobile);
       setCooldown(30);
-      navigate(routeFor('verify'), { state: { mobile } });
+      navigate(routeFor('verify'), {
+        state: { mobile, returnTo: state?.returnTo },
+      });
     });
   };
 
@@ -220,12 +223,15 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
     }
     void runRequest(async () => {
       const user = await mockAuthService.verifyOtp(mobile, otp);
-      if (!user) navigate(routeFor('role'), { state: { mobile } });
+      if (!user)
+        navigate(routeFor('role'), {
+          state: { mobile, returnTo: state?.returnTo },
+        });
       else {
         const role: DashboardRole =
           user.activeRole === 'owner' ? 'owner' : 'buyer';
         setDemoSession(user.id, role);
-        navigate(`/dashboard/${role}`);
+        navigate(state?.returnTo ?? `/dashboard/${role}`);
       }
     });
   };
@@ -260,7 +266,7 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
         throw new Error('Unable to sign in with those details.');
       }
       setDemoSession(user.id, user.activeRole);
-      navigate(`/dashboard/${user.activeRole}`);
+      navigate(state?.returnTo ?? `/dashboard/${user.activeRole}`);
     });
   };
 
@@ -279,7 +285,9 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
     }
     void runRequest(async () => {
       const user = await mockAuthService.register(validation.data);
-      navigate(routeFor('role'), { state: { email, userId: user.id } });
+      navigate(routeFor('role'), {
+        state: { email, userId: user.id, returnTo: state?.returnTo },
+      });
     });
   };
 
@@ -300,7 +308,7 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
     void runRequest(async () => {
       const user = await mockAuthService.googleSignIn();
       setDemoSession(user.id, 'buyer');
-      navigate('/dashboard/buyer');
+      navigate(state?.returnTo ?? '/dashboard/buyer');
     });
 
   const selectRole = (role: 'buyer' | 'owner') => {
@@ -309,7 +317,7 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
         (state?.mobile ? `demo-mobile-${state.mobile}` : 'demo-user'),
       role,
     );
-    navigate(`/dashboard/${role}`, { state: { role } });
+    navigate(state?.returnTo ?? `/dashboard/${role}`, { state: { role } });
   };
 
   const titleByScreen: Partial<Record<AuthScreenId, [string, string]>> = {

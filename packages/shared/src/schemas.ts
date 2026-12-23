@@ -31,6 +31,12 @@ export const propertySearchSchema = z
     minPrice: z.number().nonnegative().optional(),
     maxPrice: z.number().nonnegative().optional(),
     bedrooms: z.number().int().positive().optional(),
+    furnishing: z
+      .enum(['unfurnished', 'semi-furnished', 'fully-furnished'])
+      .optional(),
+    minAreaSqFt: z.number().nonnegative().optional(),
+    maxAreaSqFt: z.number().nonnegative().optional(),
+    amenities: z.array(z.string()).optional(),
   })
   .refine(
     (value) =>
@@ -40,6 +46,16 @@ export const propertySearchSchema = z
     {
       path: ['maxPrice'],
       message: 'Maximum price must be at least the minimum price',
+    },
+  )
+  .refine(
+    (value) =>
+      value.minAreaSqFt === undefined ||
+      value.maxAreaSqFt === undefined ||
+      value.minAreaSqFt <= value.maxAreaSqFt,
+    {
+      path: ['maxAreaSqFt'],
+      message: 'Maximum area must be at least the minimum area',
     },
   );
 

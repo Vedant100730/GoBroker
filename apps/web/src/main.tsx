@@ -1,39 +1,55 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ComponentGallery } from './components/ComponentGallery';
-import { Header } from './components/ui';
 import { AuthPage } from './features/auth/AuthScreens';
 import { DashboardRoute } from './features/dashboard/Dashboards';
+import {
+  HomeRoute,
+  MarketplaceHeader,
+  PropertyRoute,
+  PurposeRoute,
+  SearchRoute,
+} from './features/marketplace/Marketplace';
 import './styles.css';
-
-function Home() {
-  return (
-    <>
-      <Header />
-      <main style={{ maxWidth: 1000, margin: '72px auto', padding: 24 }}>
-        <span className="eyebrow">SAMPLE DATA</span>
-        <h1 style={{ color: '#102A56', fontSize: 32 }}>
-          GoBroker frontend foundation
-        </h1>
-        <p style={{ color: '#667085' }}>
-          Reusable interface components and mock services are ready.
-        </p>
-        {import.meta.env.DEV && (
-          <Link className="gb-button gb-button--primary" to="/__dev/components">
-            Open component gallery
-          </Link>
-        )}
-      </main>
-    </>
-  );
-}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <MarketplaceHeader />
+              <HomeRoute />
+            </>
+          }
+        />
+        <Route
+          path="/search"
+          element={
+            <>
+              <MarketplaceHeader />
+              <SearchRoute />
+            </>
+          }
+        />
+        <Route path="/buy" element={<PurposeRoute purpose="buy" />} />
+        <Route path="/rent" element={<PurposeRoute purpose="rent" />} />
+        <Route
+          path="/properties/:id"
+          element={
+            <>
+              <MarketplaceHeader />
+              <PropertyRoute />
+            </>
+          }
+        />
+        <Route
+          path="/sell"
+          element={<Navigate to="/auth/register" replace />}
+        />
         <Route path="/auth/login" element={<AuthPage screen="login" />} />
         <Route path="/auth/verify" element={<AuthPage screen="verify" />} />
         <Route path="/auth/email" element={<AuthPage screen="email" />} />
