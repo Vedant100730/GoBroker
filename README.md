@@ -33,4 +33,4 @@ pnpm build
 ```
 
 See `docs/GOBROKER_FRONTEND_SPEC.md` for scope, design, behaviour, and phase boundaries. Demo-only values belong in local configuration; never commit secrets.
-"# GoBroker" 
+"# GoBroker"

@@ -8,8 +8,9 @@ The following screens have no design export in `docs/design/`. Their layouts sho
 - Buy/Rent search and results with URL-backed location, purpose, type, price, BHK, furnishing, area and amenity filters; sort and pagination.
 - Property detail with sample gallery, facts, amenities, owner information, save, share, enquiry, visit-request and report actions.
 - Static information pages and other responsive layouts pending approval.
-- Seeker saved properties, enquiry list/detail, visit requests, notification centre, and account settings.
-- Owner listing wizard, media management, preview, listing detail/manage, enquiries, visit calendar, and edit listing.
+- Seeker saved properties, connected enquiry threads with owner replies, visit requests with owner responses, notification centre, and account settings.
+- Owner listing wizard, sample media management, preview, submitted listings with Pending Review status, connected enquiries, visit calendar, and edit listing.
+- Guest save/enquiry/visit prompts return to the same property after demo sign-in. Mock buyer and owner changes stay in memory for the active app session, as required by section 9.
 - Responsive layouts outside the supplied desktop frames and W1-m mobile login.
 
 ## Admin

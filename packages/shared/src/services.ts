@@ -30,10 +30,13 @@ import type {
   Enquiry,
   Notification,
   OwnerListing,
+  OwnerListingDraft,
+  OwnerListingDraftInput,
   Property,
   PropertyReport,
   VisitRequest,
 } from './types';
+import { ownerListingSubmitSchema } from './schemas';
 
 export type MockMode = 'normal' | 'empty' | 'server-error' | 'offline';
 let mockMode: MockMode = 'normal';
@@ -72,6 +75,17 @@ export interface PropertyService {
   getById(id: string): Promise<Property | undefined>;
   getFeatured(): Promise<Property[]>;
   getOwnerListings(ownerId: string): Promise<OwnerListing[]>;
+  getOwnerDrafts(ownerId: string): Promise<OwnerListingDraft[]>;
+  saveOwnerDraft(
+    ownerId: string,
+    input: OwnerListingDraftInput,
+    draftId?: string,
+  ): Promise<OwnerListingDraft>;
+  submitOwnerListing(
+    ownerId: string,
+    input: OwnerListingDraftInput,
+    draftId?: string,
+  ): Promise<OwnerListing>;
 }
 export interface PropertyReportService {
   create(
@@ -81,11 +95,23 @@ export interface PropertyReportService {
 export interface EnquiryService {
   listForUser(userId: string): Promise<Enquiry[]>;
   create(input: Omit<Enquiry, 'id' | 'status' | 'createdAt'>): Promise<Enquiry>;
+  respond(
+    enquiryId: string,
+    ownerId: string,
+    response: string,
+  ): Promise<Enquiry>;
 }
 export interface VisitService {
   listForUser(userId: string): Promise<VisitRequest[]>;
   requestVisit(
     input: Omit<VisitRequest, 'id' | 'status'>,
+  ): Promise<VisitRequest>;
+  respond(
+    visitId: string,
+    ownerId: string,
+    status: 'accepted' | 'declined' | 'alternate-proposed',
+    response?: string,
+    proposedSlots?: string[],
   ): Promise<VisitRequest>;
 }
 export interface FavouriteService {
@@ -149,7 +175,20 @@ const adminReports = [...mockAdminReports];
 const adminTaxonomy = [...mockAdminTaxonomy];
 const adminContent = [...mockAdminContent];
 const activeUsers = new Map<string, DemoUser>();
+const ownerDrafts: OwnerListingDraft[] = [];
+const submittedOwnerListings: OwnerListing[] = [];
 const serviceError = (message: string): Error => new Error(message);
+
+function addNotification(userId: string, title: string, message: string) {
+  mockNotifications.unshift({
+    id: `notification-${Date.now()}-${mockNotifications.length}`,
+    userId,
+    title,
+    message,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+}
 
 export const mockAuthService: AuthService = {
   async login(input) {
@@ -257,8 +296,69 @@ export const mockPropertyService: PropertyService = {
     );
   },
   async getOwnerListings(ownerId) {
-    void ownerId;
-    return request(mockOwnerListings, []);
+    const starterListings = ownerId === 'user-owner' ? mockOwnerListings : [];
+    return request(
+      [
+        ...submittedOwnerListings.filter(
+          (listing) => listing.ownerId === ownerId,
+        ),
+        ...starterListings,
+      ],
+      [],
+    );
+  },
+  async getOwnerDrafts(ownerId) {
+    return request(
+      ownerDrafts.filter((draft) => draft.ownerId === ownerId),
+      [],
+    );
+  },
+  async saveOwnerDraft(ownerId, input, draftId) {
+    const existing = ownerDrafts.find(
+      (draft) => draft.id === draftId && draft.ownerId === ownerId,
+    );
+    const draft: OwnerListingDraft = {
+      ...input,
+      id: existing?.id ?? `draft-${Date.now()}`,
+      ownerId,
+      updatedAt: new Date().toISOString(),
+    };
+    if (existing) Object.assign(existing, draft);
+    else ownerDrafts.unshift(draft);
+    return request(draft, draft);
+  },
+  async submitOwnerListing(ownerId, input, draftId) {
+    const valid = ownerListingSubmitSchema.parse(input);
+    const listing: OwnerListing = {
+      ...valid,
+      addressPrivate: valid.addressPrivate ?? '',
+      depositInr: valid.depositInr ?? 0,
+      maintenanceInr: valid.maintenanceInr ?? 0,
+      bedrooms: valid.bedrooms ?? 0,
+      furnishing: valid.furnishing ?? 'unfurnished',
+      negotiable: valid.negotiable ?? false,
+      description: valid.description ?? '',
+      id: `owner-listing-${Date.now()}`,
+      photoCount: valid.photoNames.length,
+      postedDaysAgo: 0,
+      status: 'pending-review',
+      imageUrl: '/design-assets/hero.png',
+      views: 0,
+      enquiryCount: 0,
+      ownerId,
+    };
+    submittedOwnerListings.unshift(listing);
+    mockModerationQueue.unshift(listing);
+    const draftIndex = ownerDrafts.findIndex(
+      (draft) => draft.id === draftId && draft.ownerId === ownerId,
+    );
+    if (draftIndex >= 0) ownerDrafts.splice(draftIndex, 1);
+    addNotification(
+      ownerId,
+      'Listing submitted',
+      `${listing.title} is pending review.`,
+    );
+    return request(listing, listing);
   },
 };
 
@@ -302,6 +402,15 @@ export const mockEnquiryService: EnquiryService = {
     );
   },
   async create(input) {
+    const duplicate = mockEnquiries.find(
+      (item) =>
+        item.propertyId === input.propertyId &&
+        item.seekerId === input.seekerId &&
+        item.status !== 'closed' &&
+        item.status !== 'spam',
+    );
+    if (duplicate)
+      throw serviceError('You already sent an enquiry for this property.');
     const enquiry: Enquiry = {
       ...input,
       id: `enquiry-${Date.now()}`,
@@ -309,6 +418,26 @@ export const mockEnquiryService: EnquiryService = {
       createdAt: new Date().toISOString(),
     };
     mockEnquiries.unshift(enquiry);
+    addNotification(
+      input.ownerId,
+      'New property enquiry',
+      'A buyer sent an enquiry about one of your sample listings.',
+    );
+    return request(enquiry, enquiry);
+  },
+  async respond(enquiryId, ownerId, response) {
+    if (!response.trim()) throw serviceError('Write a reply before sending.');
+    const enquiry = mockEnquiries.find(
+      (item) => item.id === enquiryId && item.ownerId === ownerId,
+    );
+    if (!enquiry) throw serviceError('Enquiry was not found for this owner.');
+    enquiry.response = response.trim();
+    enquiry.status = 'responded';
+    addNotification(
+      enquiry.seekerId,
+      'Owner replied to your enquiry',
+      'Open your enquiries to read the owner’s reply.',
+    );
     return request(enquiry, enquiry);
   },
 };
@@ -323,12 +452,49 @@ export const mockVisitService: VisitService = {
     );
   },
   async requestVisit(input) {
+    const duplicate = mockVisits.find(
+      (item) =>
+        item.propertyId === input.propertyId &&
+        item.seekerId === input.seekerId &&
+        item.status !== 'cancelled',
+    );
+    if (duplicate)
+      throw serviceError('You already requested a visit for this property.');
     const visit: VisitRequest = {
       ...input,
       id: `visit-${Date.now()}`,
       status: 'requested',
     };
     mockVisits.unshift(visit);
+    addNotification(
+      input.ownerId,
+      'New visit request',
+      'A buyer requested a visit to one of your sample listings.',
+    );
+    return request(visit, visit);
+  },
+  async respond(visitId, ownerId, status, response = '', proposedSlots) {
+    const visit = mockVisits.find(
+      (item) => item.id === visitId && item.ownerId === ownerId,
+    );
+    if (!visit)
+      throw serviceError('Visit request was not found for this owner.');
+    if (status === 'alternate-proposed' && !proposedSlots?.length)
+      throw serviceError('Choose an alternate visit time first.');
+    visit.status = status;
+    visit.response = response;
+    if (proposedSlots) visit.proposedSlots = proposedSlots;
+    const label =
+      status === 'accepted'
+        ? 'Visit request accepted'
+        : status === 'declined'
+          ? 'Visit request declined'
+          : 'Owner proposed another visit time';
+    addNotification(
+      visit.seekerId,
+      label,
+      response || 'Check your visit requests for the latest status.',
+    );
     return request(visit, visit);
   },
 };
@@ -363,7 +529,10 @@ export const mockNotificationService: NotificationService = {
     );
   },
   async markRead(notificationId) {
-    void notificationId;
+    const notification = mockNotifications.find(
+      (item) => item.id === notificationId,
+    );
+    if (notification) notification.read = true;
     await request(undefined, undefined);
   },
 };

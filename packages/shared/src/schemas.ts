@@ -62,3 +62,28 @@ export const propertySearchSchema = z
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 export type PropertySearchInput = z.infer<typeof propertySearchSchema>;
+
+export const ownerListingSubmitSchema = z.object({
+  purpose: z.enum(['buy', 'rent']),
+  type: z.enum(['apartment', 'house-villa', 'plot']),
+  title: z.string().trim().min(4, 'Enter a listing title'),
+  city: z.string().trim().min(2, 'Enter a city'),
+  locality: z.string().trim().min(2, 'Enter a locality'),
+  priceInr: z.number().positive('Enter a price greater than zero'),
+  areaSqFt: z.number().positive('Enter an area greater than zero'),
+  bedrooms: z.number().int().positive().optional(),
+  furnishing: z
+    .enum(['unfurnished', 'semi-furnished', 'fully-furnished'])
+    .optional(),
+  addressPrivate: z.string().optional(),
+  depositInr: z.number().nonnegative().optional(),
+  maintenanceInr: z.number().nonnegative().optional(),
+  negotiable: z.boolean(),
+  amenities: z.array(z.string()),
+  description: z.string().optional(),
+  photoNames: z.array(z.string()),
+  contactPreference: z.enum(['message', 'email']),
+  consent: z.literal(true, { error: 'Confirm contact consent to submit.' }),
+});
+
+export type OwnerListingSubmitInput = z.infer<typeof ownerListingSubmitSchema>;

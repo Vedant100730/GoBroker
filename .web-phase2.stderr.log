@@ -88,3 +88,87 @@
      |          ^
   12 |  const pageSize = 6;
   13 |  const amenities = ["Parking", "Balcony", "Lift", "Gym"];
+5:51:07 pm [vite] (client) Pre-transform error: C:\GoBroker\apps\web\src\features\dashboard\WorkspaceScreens.tsx: Unexpected token, expected "," (132:977)
+
+  130 |   };
+  131 |   return <><WorkspaceHeading title={ownerView ? 'Visit calendar' : 'Visit requests'} subtitle={ownerView ? 'Respond to sample visit requests. A request stays unconfirmed until you accept it.' : 'Track requested, accepted, declined, or alternate visit times.'} />
+> 132 |     {status === 'loading' ? <WorkspaceLoading label="Loading visit requests…" /> : status === 'failed' ? <ErrorState title="Visit requests could not be loaded" description={error} onRetry={load} /> : items.length ? <div className="workspace-record-list">{items.map((item) => <Card className="workspace-record-card" key={item.id}><div className="workspace-record-top"><span className="workspace-record-icon"><CalendarDays size={18} /></span><div className="workspace-record-title"><Link to={`/properties/${item.propertyId}`}>Property {item.propertyId.replace('property-', '#')}</Link><small>Requested time: {new Date(item.requestedSlots[0] ?? '').toLocaleString()}</small></div><span className={`workspace-status status-${item.status}`}>{visitLabel(item.status)}</span></div>{item.response && <p className="workspace-message">{item.response}</p>}{item.proposedSlots?.map((slot) => <p className="workspace-proposal" key={slot}>Proposed time: {new Date(slot).toLocaleString()}</p>}
+      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+  133 |         {ownerView && item.status === 'requested' && <div className="workspace-record-actions"><Button loading={busyId === item.id} onClick={() => respond(item, 'accepted')}>Accept visit</Button><Button variant="outline" disabled={!!busyId} onClick={() => { setProposalId(item.id); setActionError(''); }}>Propose new time</Button><Button variant="outline" disabled={!!busyId} onClick={() => respond(item, 'declined')}>Decline</Button>{proposalId === item.id && <form className="workspace-inline-form" onSubmit={(event) => { event.preventDefault(); if (proposalDate) void respond(item, 'alternate-proposed', proposalDate); }}><label className="workspace-label" htmlFor={`proposal-${item.id}`}>Alternate date</label><input id={`proposal-${item.id}`} type="date" min={new Date().toISOString().slice(0, 10)} value={proposalDate} onChange={(event) => setProposalDate(event.target.value)} required /><Button type="submit" loading={busyId === item.id}>Send alternate time</Button></form>}</div>}
+  134 |         {actionError && <p className="workspace-inline-error" role="alert">{actionError}</p>}{!ownerView && item.status === 'requested' && <p className="workspace-footnote">This visit is not confirmed until the owner accepts.</p>}</Card>)}</div> : <Card><EmptyState title={ownerView ? 'No visit requests yet' : 'No visit requests yet'} description={ownerView ? 'Buyer visit requests will appear here.' : 'Request a visit from a property detail page to track it here.'} action={!ownerView ? <Link to="/search" className="gb-button gb-button--outline">Search properties</Link> : undefined} /></Card>}</>;
+  135 | }
+  Plugin: vite:react-babel
+  File: C:/GoBroker/apps/web/src/features/dashboard/WorkspaceScreens.tsx:132:977
+  130 |    };
+  131 |    return <><WorkspaceHeading title={ownerView ? 'Visit calendar' : 'Visit requests'} subtitle={ownerView ? 'Respond t...
+  132 |  ...={slot}>Proposed time: {new Date(slot).toLocaleString()}</p>}
+      |                                                                 ^
+  133 |          {ownerView && item.status === 'requested' && <div className="workspace-record-actions"><Button loading={busyI...
+  134 |          {actionError && <p className="workspace-inline-error" role="alert">{actionError}</p>}{!ownerView && item.stat...
+5:51:07 pm [vite] Internal server error: C:\GoBroker\apps\web\src\features\dashboard\WorkspaceScreens.tsx: Unexpected token, expected "," (132:977)
+
+  130 |   };
+  131 |   return <><WorkspaceHeading title={ownerView ? 'Visit calendar' : 'Visit requests'} subtitle={ownerView ? 'Respond to sample visit requests. A request stays unconfirmed until you accept it.' : 'Track requested, accepted, declined, or alternate visit times.'} />
+> 132 |     {status === 'loading' ? <WorkspaceLoading label="Loading visit requests…" /> : status === 'failed' ? <ErrorState title="Visit requests could not be loaded" description={error} onRetry={load} /> : items.length ? <div className="workspace-record-list">{items.map((item) => <Card className="workspace-record-card" key={item.id}><div className="workspace-record-top"><span className="workspace-record-icon"><CalendarDays size={18} /></span><div className="workspace-record-title"><Link to={`/properties/${item.propertyId}`}>Property {item.propertyId.replace('property-', '#')}</Link><small>Requested time: {new Date(item.requestedSlots[0] ?? '').toLocaleString()}</small></div><span className={`workspace-status status-${item.status}`}>{visitLabel(item.status)}</span></div>{item.response && <p className="workspace-message">{item.response}</p>}{item.proposedSlots?.map((slot) => <p className="workspace-proposal" key={slot}>Proposed time: {new Date(slot).toLocaleString()}</p>}
+      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+  133 |         {ownerView && item.status === 'requested' && <div className="workspace-record-actions"><Button loading={busyId === item.id} onClick={() => respond(item, 'accepted')}>Accept visit</Button><Button variant="outline" disabled={!!busyId} onClick={() => { setProposalId(item.id); setActionError(''); }}>Propose new time</Button><Button variant="outline" disabled={!!busyId} onClick={() => respond(item, 'declined')}>Decline</Button>{proposalId === item.id && <form className="workspace-inline-form" onSubmit={(event) => { event.preventDefault(); if (proposalDate) void respond(item, 'alternate-proposed', proposalDate); }}><label className="workspace-label" htmlFor={`proposal-${item.id}`}>Alternate date</label><input id={`proposal-${item.id}`} type="date" min={new Date().toISOString().slice(0, 10)} value={proposalDate} onChange={(event) => setProposalDate(event.target.value)} required /><Button type="submit" loading={busyId === item.id}>Send alternate time</Button></form>}</div>}
+  134 |         {actionError && <p className="workspace-inline-error" role="alert">{actionError}</p>}{!ownerView && item.status === 'requested' && <p className="workspace-footnote">This visit is not confirmed until the owner accepts.</p>}</Card>)}</div> : <Card><EmptyState title={ownerView ? 'No visit requests yet' : 'No visit requests yet'} description={ownerView ? 'Buyer visit requests will appear here.' : 'Request a visit from a property detail page to track it here.'} action={!ownerView ? <Link to="/search" className="gb-button gb-button--outline">Search properties</Link> : undefined} /></Card>}</>;
+  135 | }
+  Plugin: vite:react-babel
+  File: C:/GoBroker/apps/web/src/features/dashboard/WorkspaceScreens.tsx:132:977
+  130 |    };
+  131 |    return <><WorkspaceHeading title={ownerView ? 'Visit calendar' : 'Visit requests'} subtitle={ownerView ? 'Respond t...
+  132 |  ...={slot}>Proposed time: {new Date(slot).toLocaleString()}</p>}
+      |                                                                 ^
+  133 |          {ownerView && item.status === 'requested' && <div className="workspace-record-actions"><Button loading={busyI...
+  134 |          {actionError && <p className="workspace-inline-error" role="alert">{actionError}</p>}{!ownerView && item.stat...
+      at constructor (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:369:19)
+      at TypeScriptParserMixin.raise (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:3450:19)
+      at TypeScriptParserMixin.unexpected (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:3470:16)
+      at TypeScriptParserMixin.expect (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:3790:12)
+      at TypeScriptParserMixin.parseCallExpressionArguments (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8259:14)
+      at TypeScriptParserMixin.parseCoverCallAndAsyncArrowHead (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8198:29)
+      at TypeScriptParserMixin.parseSubscript (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8126:19)
+      at TypeScriptParserMixin.parseSubscript (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13241:18)
+      at TypeScriptParserMixin.parseSubscripts (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8100:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8091:17)
+      at TypeScriptParserMixin.parseUpdate (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8072:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8052:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13930:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7889:61)
+      at TypeScriptParserMixin.parseExprOps (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7894:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7871:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:14139:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7819:21)
+      at TypeScriptParserMixin.tsParseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13852:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13762:19)
+      at TypeScriptParserMixin.parseExpressionBase (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7767:23)
+      at C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7763:39
+      at TypeScriptParserMixin.allowInAnd (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:9455:12)
+      at TypeScriptParserMixin.parseExpression (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7763:17)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7436:31)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7515:36)
+      at TypeScriptParserMixin.jsxParseElement (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7553:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7563:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8087:23)
+      at TypeScriptParserMixin.parseUpdate (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8072:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8052:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13930:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7889:61)
+      at TypeScriptParserMixin.parseExprOps (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7894:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7871:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:14139:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7819:21)
+      at C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13841:39
+      at TypeScriptParserMixin.tryParse (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:3816:20)
+      at TypeScriptParserMixin.tsParseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13841:18)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:13762:19)
+      at TypeScriptParserMixin.parseFunctionBody (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:9117:24)
+      at TypeScriptParserMixin.parseArrowExpression (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:9096:10)
+      at TypeScriptParserMixin.parseArrowExpression (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:14155:18)
+      at TypeScriptParserMixin.parseParenAndDistinguishExpression (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8709:12)
+      at TypeScriptParserMixin.parseExprAtom (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8352:23)
+      at TypeScriptParserMixin.parseExprAtom (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:7568:20)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8087:23)
+      at TypeScriptParserMixin.parseUpdate (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8072:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\GoBroker\node_modules\.pnpm\@babel+parser@7.29.21\node_modules\@babel\parser\lib\index.js:8052:23)

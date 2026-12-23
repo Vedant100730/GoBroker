@@ -335,7 +335,9 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
       label="Sign in method"
       value={screen === 'login' ? 'mobile' : 'email'}
       onChange={(tab) =>
-        navigate(routeFor(tab === 'mobile' ? 'login' : 'email'))
+        navigate(routeFor(tab === 'mobile' ? 'login' : 'email'), {
+          state: { returnTo: state?.returnTo },
+        })
       }
       items={[
         { id: 'mobile', label: 'Mobile (OTP)' },
@@ -365,7 +367,14 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
         <GoogleButton onClick={googleSignIn} loading={loading} />
         <p className="auth-account-link">
           Don't have an account?{' '}
-          <button type="button" onClick={() => navigate(routeFor('register'))}>
+          <button
+            type="button"
+            onClick={() =>
+              navigate(routeFor('register'), {
+                state: { returnTo: state?.returnTo },
+              })
+            }
+          >
             Sign Up
           </button>
         </p>
@@ -476,7 +485,14 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
         <GoogleButton onClick={googleSignIn} loading={loading} />
         <p className="auth-account-link">
           Don't have an account?{' '}
-          <button type="button" onClick={() => navigate(routeFor('register'))}>
+          <button
+            type="button"
+            onClick={() =>
+              navigate(routeFor('register'), {
+                state: { returnTo: state?.returnTo },
+              })
+            }
+          >
             Sign Up
           </button>
         </p>

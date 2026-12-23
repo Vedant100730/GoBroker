@@ -817,6 +817,7 @@ function PropertyDetail({ id }: { id: string }) {
   const [error, setError] = useState('');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const [message, setMessage] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -848,12 +849,15 @@ function PropertyDetail({ id }: { id: string }) {
     const session = getDemoSession();
     if (!session) {
       setSaved(false);
+      setSavedLoaded(true);
       return;
     }
+    setSavedLoaded(false);
     void mockFavouriteService
       .list(session.userId)
       .then((items) => setSaved(items.some((item) => item.id === id)))
-      .catch(() => setSaved(false));
+      .catch(() => setSaved(false))
+      .finally(() => setSavedLoaded(true));
   }, [id]);
   const authRequired = () =>
     navigate('/auth/login', { state: { returnTo: location.pathname } });
@@ -992,7 +996,11 @@ function PropertyDetail({ id }: { id: string }) {
           </p>
         </div>
         <div className="market-detail-actions">
-          <Button variant="outline" disabled={busy} onClick={toggleSave}>
+          <Button
+            variant="outline"
+            disabled={busy || !savedLoaded}
+            onClick={toggleSave}
+          >
             <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved' : 'Save'}
           </Button>
@@ -1287,6 +1295,7 @@ export function PurposeRoute({ purpose }: { purpose: PropertyPurpose }) {
 export function MarketplaceHeader() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const session = getDemoSession();
   return (
     <div className="market-shell-header">
       <div className="market-header-inner">
@@ -1320,9 +1329,15 @@ export function MarketplaceHeader() {
           <Button variant="outline" onClick={() => navigate('/auth/register')}>
             + Post Property
           </Button>
-          <Button onClick={() => navigate('/auth/login')}>
-            Login / Sign Up
-          </Button>
+          {session ? (
+            <Button onClick={() => navigate(`/dashboard/${session.role}`)}>
+              Dashboard
+            </Button>
+          ) : (
+            <Button onClick={() => navigate('/auth/login')}>
+              Login / Sign Up
+            </Button>
+          )}
         </div>
       </div>
     </div>

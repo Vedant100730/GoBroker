@@ -4,5 +4,7 @@ import { AdminApp } from './AdminApp';
 import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><AdminApp /></React.StrictMode>,
+  <React.StrictMode>
+    <AdminApp />
+  </React.StrictMode>,
 );

@@ -35,6 +35,7 @@ import {
   LoadingState,
   StatusPill,
 } from '../../components/ui';
+import { WorkspaceScreen } from './WorkspaceScreens';
 import {
   clearDemoSession,
   getDemoSession,
@@ -510,6 +511,19 @@ function Dashboard({ kind }: { kind: DashboardKind }) {
             ) : (
               <SeekerDashboard />
             )
+          ) : page === 'search' ? (
+            <Navigate to="/search" replace />
+          ) : [
+              'post-property',
+              'my-listings',
+              'enquiries-received',
+              'my-enquiries',
+              'visit-calendar',
+              'visit-requests',
+              'saved-properties',
+              'notifications',
+            ].includes(page) ? (
+            <WorkspaceScreen role={session.role} page={page} />
           ) : (
             <ComingSoon kind={kind} role={session.role} page={page} />
           )}

@@ -48,7 +48,45 @@ export interface OwnerListing extends Property {
   views: number;
   enquiryCount: number;
   rejectionReason?: string;
+  ownerId?: string;
+  addressPrivate?: string;
+  depositInr?: number;
+  maintenanceInr?: number;
+  negotiable?: boolean;
+  description?: string;
+  photoNames?: string[];
+  contactPreference?: 'message' | 'email';
 }
+
+export interface OwnerListingDraft {
+  id: string;
+  ownerId: string;
+  currentStep: number;
+  purpose?: PropertyPurpose;
+  type?: PropertyType;
+  title?: string;
+  city?: string;
+  locality?: string;
+  addressPrivate?: string;
+  priceInr?: number;
+  bedrooms?: number;
+  areaSqFt?: number;
+  furnishing?: Property['furnishing'];
+  depositInr?: number;
+  maintenanceInr?: number;
+  negotiable?: boolean;
+  amenities: string[];
+  description?: string;
+  photoNames: string[];
+  contactPreference?: 'message' | 'email';
+  consent: boolean;
+  updatedAt: string;
+}
+
+export type OwnerListingDraftInput = Omit<
+  OwnerListingDraft,
+  'id' | 'ownerId' | 'updatedAt'
+>;
 
 export interface Enquiry {
   id: string;
@@ -56,6 +94,7 @@ export interface Enquiry {
   seekerId: string;
   ownerId: string;
   message: string;
+  response?: string;
   status: EnquiryStatus;
   createdAt: string;
 }
@@ -66,6 +105,8 @@ export interface VisitRequest {
   ownerId: string;
   requestedSlots: string[];
   status: VisitStatus;
+  response?: string;
+  proposedSlots?: string[];
 }
 export interface Notification {
   id: string;
