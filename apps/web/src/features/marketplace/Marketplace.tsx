@@ -54,6 +54,7 @@ import {
   ErrorState,
   Input,
   LoadingState,
+  OfflineState,
   StatusPill,
 } from '../../components/ui';
 import { getDemoSession } from '../auth/demoSession';
@@ -281,13 +282,7 @@ function MarketplaceHome() {
           {status === 'error' && (
             <ErrorState description={error} onRetry={load} />
           )}
-          {status === 'offline' && (
-            <ErrorState
-              title="You’re offline"
-              description="Check your connection and retry loading sample properties."
-              onRetry={load}
-            />
-          )}
+          {status === 'offline' && <OfflineState onRetry={load} />}
           {status === 'ready' &&
             (featured.length ? (
               <div className="market-property-grid">
@@ -749,13 +744,7 @@ function MarketplaceResults() {
           {status === 'error' && (
             <ErrorState description={error} onRetry={load} />
           )}
-          {status === 'offline' && (
-            <ErrorState
-              title="You’re offline"
-              description="Check your connection and retry this search."
-              onRetry={load}
-            />
-          )}
+          {status === 'offline' && <OfflineState onRetry={load} />}
           {status === 'ready' &&
             (sorted.length ? (
               <>
@@ -948,11 +937,7 @@ function PropertyDetail({ id }: { id: string }) {
     return (
       <main className="market-detail-page">
         {status === 'offline' ? (
-          <ErrorState
-            title="You’re offline"
-            description="Check your connection and retry this property."
-            onRetry={load}
-          />
+          <OfflineState onRetry={load} />
         ) : (
           <ErrorState description={error} onRetry={load} />
         )}

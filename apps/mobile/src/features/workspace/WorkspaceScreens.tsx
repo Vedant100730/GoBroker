@@ -135,7 +135,11 @@ function LoadingCard({
 }) {
   return (
     <Card style={screen.stateCard}>
-      <ActivityIndicator color={colors.primary} />
+      <ActivityIndicator
+        accessibilityRole="progressbar"
+        accessibilityLabel={message}
+        color={colors.primary}
+      />
       <Text style={screen.stateText}>{message}</Text>
     </Card>
   );
@@ -519,17 +523,27 @@ export function OwnerHomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(() => {
+    let active = true;
     setLoading(true);
     setError('');
     void mockPropertyService
       .getOwnerListings(session?.userId ?? '')
-      .then(setListings)
-      .catch((cause: unknown) => setError(errorMessage(cause)))
-      .finally(() => setLoading(false));
+      .then((items) => {
+        if (active) setListings(items);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [session?.userId]);
   useFocusEffect(
     useCallback(() => {
-      load();
+      return load();
     }, [load]),
   );
   const pending = listings.filter(
@@ -596,17 +610,27 @@ export function OwnerListingsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(() => {
+    let active = true;
     setLoading(true);
     setError('');
     void mockPropertyService
       .getOwnerListings(session?.userId ?? '')
-      .then(setListings)
-      .catch((cause: unknown) => setError(errorMessage(cause)))
-      .finally(() => setLoading(false));
+      .then((items) => {
+        if (active) setListings(items);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [session?.userId]);
   useFocusEffect(
     useCallback(() => {
-      load();
+      return load();
     }, [load]),
   );
   return (
@@ -770,7 +794,13 @@ export function PropertyDetailScreen({
       setBusy(false);
     }
   };
-  const toggleSave = () =>
+  const toggleSave = () => {
+    if (session?.isGuest) {
+      rootNavigationRef.navigate('SignInGate', {
+        propertyId: route.params.propertyId,
+      });
+      return;
+    }
     void run(
       async () => {
         const next = await mockFavouriteService.toggle(
@@ -781,7 +811,14 @@ export function PropertyDetailScreen({
       },
       saved ? 'Removed from saved properties.' : 'Saved to your properties.',
     );
+  };
   const sendEnquiry = () => {
+    if (session?.isGuest) {
+      rootNavigationRef.navigate('SignInGate', {
+        propertyId: route.params.propertyId,
+      });
+      return;
+    }
     if (!property || !message.trim()) {
       setError('Write a message before sending.');
       return;
@@ -799,6 +836,12 @@ export function PropertyDetailScreen({
     setMessage('');
   };
   const requestVisit = () => {
+    if (session?.isGuest) {
+      rootNavigationRef.navigate('SignInGate', {
+        propertyId: route.params.propertyId,
+      });
+      return;
+    }
     if (!property || !/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
       setError('Choose a visit date in YYYY-MM-DD format.');
       return;
@@ -864,7 +907,7 @@ export function PropertyDetailScreen({
             title="Send enquiry"
             onPress={sendEnquiry}
             loading={busy}
-            disabled={!message.trim()}
+            disabled={!session?.isGuest && !message.trim()}
           />
           <TextField
             label="Preferred visit date"
@@ -878,7 +921,7 @@ export function PropertyDetailScreen({
             variant="outline"
             onPress={requestVisit}
             loading={busy}
-            disabled={!visitDate}
+            disabled={!session?.isGuest && !visitDate}
           />
           {error ? (
             <Notice

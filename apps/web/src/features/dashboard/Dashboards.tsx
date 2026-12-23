@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -220,23 +220,37 @@ function SeekerDashboard() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const userId = getDemoSession()?.userId ?? 'user-buyer';
-  const load = () => {
-    setLoading(true);
-    setFailed(false);
-    Promise.all([
-      mockFavouriteService.list(userId),
-      mockEnquiryService.listForUser(userId),
-      mockVisitService.listForUser(userId),
-    ])
-      .then(([saved, enquiryItems, visitItems]) => {
-        setProperties(saved.slice(0, 3));
-        setEnquiries(enquiryItems.slice(0, 2));
-        setVisits(visitItems);
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
-  };
-  useEffect(load, [userId]);
+  const load = useCallback(
+    (isActive: () => boolean = () => true) => {
+      setLoading(true);
+      setFailed(false);
+      Promise.all([
+        mockFavouriteService.list(userId),
+        mockEnquiryService.listForUser(userId),
+        mockVisitService.listForUser(userId),
+      ])
+        .then(([saved, enquiryItems, visitItems]) => {
+          if (!isActive()) return;
+          setProperties(saved.slice(0, 3));
+          setEnquiries(enquiryItems.slice(0, 2));
+          setVisits(visitItems);
+        })
+        .catch(() => {
+          if (isActive()) setFailed(true);
+        })
+        .finally(() => {
+          if (isActive()) setLoading(false);
+        });
+    },
+    [userId],
+  );
+  useEffect(() => {
+    let active = true;
+    load(() => active);
+    return () => {
+      active = false;
+    };
+  }, [load]);
   const unread = useMemo(() => 4, []);
   return (
     <>

@@ -39,6 +39,22 @@ function AppNavigator() {
             )
           }
         </Stack.Screen>
+        <Stack.Screen name="SignInGate">
+          {({ route }) => (
+            <AuthNavigator
+              onSession={(nextSession) => {
+                setSession(nextSession);
+                rootNavigationRef.resetRoot({
+                  index: 1,
+                  routes: [
+                    { name: 'Main' },
+                    { name: 'PropertyDetail', params: route.params },
+                  ],
+                });
+              }}
+            />
+          )}
+        </Stack.Screen>
         {session && (
           <>
             <Stack.Screen

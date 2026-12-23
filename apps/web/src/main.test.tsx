@@ -175,5 +175,10 @@ describe('marketplace discovery', () => {
     expect(
       await screen.findByRole('heading', { name: 'You’re offline' }),
     ).toBeTruthy();
+    setMockMode('normal');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByRole('link', { name: /View Bright Family Home/i }),
+    ).toBeTruthy();
   });
 });

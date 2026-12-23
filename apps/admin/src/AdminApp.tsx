@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -23,17 +23,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import {
-  formatInr,
-  mockAdminService,
-  mockAuthService,
-  type AdminContentItem,
-  type AdminReport,
-  type AdminTaxonomyItem,
-  type AdminUserRecord,
-  type AuditEvent,
-  type Property,
-} from '@gobroker/shared';
+import { formatInr, mockAdminService, mockAuthService } from '@gobroker/shared';
 import logoMarkUrl from '../../../docs/design/assets/logo-mark.svg?url';
 import heroUrl from '../../../docs/design/assets/hero.png?url';
 
@@ -308,39 +298,36 @@ function StatCard({
 }
 
 function DashboardScreen() {
-  const [summary, setSummary] = useState<Awaited<
-    ReturnType<typeof mockAdminService.getDashboardSummary>
-  > | null>(null);
-  const [reports, setReports] = useState<AdminReport[]>([]);
-  const [pending, setPending] = useState<Property[]>([]);
-  const [error, setError] = useState('');
-  const load = () => {
-    setError('');
-    Promise.all([
-      mockAdminService.getDashboardSummary(),
-      mockAdminService.getReports(),
-      mockAdminService.listPending(),
-    ])
-      .then(([stats, reportItems, queue]) => {
-        setSummary(stats);
-        setReports(reportItems.filter((item) => item.status === 'open'));
-        setPending(queue);
-      })
-      .catch((cause) =>
-        setError(cause instanceof Error ? cause.message : 'Please retry.'),
-      );
-  };
-  useEffect(() => {
-    void load();
-  }, []);
-  const stats = summary ?? {
-    users: 1240,
-    activeListings: 386,
-    pendingListings: 18,
-    enquiries: 668,
-    openReports: 5,
-    enquiriesByDay: [60, 88, 72, 110, 96, 130, 112],
-  };
+  const loadDashboard = useCallback(
+    () =>
+      Promise.all([
+        mockAdminService.getDashboardSummary(),
+        mockAdminService.getReports(),
+        mockAdminService.listPending(),
+      ]),
+    [],
+  );
+  const resource = useAdminQuery(loadDashboard);
+  if (resource.loading || resource.error || !resource.data)
+    return (
+      <>
+        <PageHeading
+          title="Dashboard"
+          subtitle="Overview of platform activity"
+          badge
+        />
+        <AdminDataState
+          loading={resource.loading}
+          error={resource.error}
+          empty={false}
+          onRetry={() => void resource.reload()}
+        >
+          <></>
+        </AdminDataState>
+      </>
+    );
+  const [stats, reportItems, pending] = resource.data;
+  const reports = reportItems.filter((item) => item.status === 'open');
   const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return (
     <>
@@ -376,12 +363,6 @@ function DashboardScreen() {
           icon={Flag}
         />
       </section>
-      {error && (
-        <div className="admin-error-banner" role="alert">
-          {error}
-          <button onClick={load}>Retry</button>
-        </div>
-      )}
       <section className="admin-overview-grid">
         <article className="admin-panel admin-chart-panel">
           <h2>Enquiries in the last 7 days ({stats.enquiries} total)</h2>
@@ -481,6 +462,13 @@ function ConfirmDialog({
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !loading) close();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [close, loading]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (action.requireReason && !reason.trim()) {
@@ -514,6 +502,7 @@ function ConfirmDialog({
       >
         <button
           className="admin-modal-close"
+          type="button"
           aria-label="Close dialog"
           onClick={close}
         >
@@ -605,12 +594,19 @@ function DataTable({
   headers: string[];
 }) {
   return (
-    <div className="admin-table-wrap">
+    <div
+      className="admin-table-wrap"
+      role="region"
+      aria-label={`${headers.join(', ')} table`}
+      tabIndex={0}
+    >
       <table>
         <thead>
           <tr>
             {headers.map((header) => (
-              <th key={header}>{header}</th>
+              <th key={header} scope="col">
+                {header}
+              </th>
             ))}
           </tr>
         </thead>
@@ -620,16 +616,76 @@ function DataTable({
   );
 }
 
+function useAdminQuery<T>(loader: () => Promise<T>) {
+  const [data, setData] = useState<T>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      setData(await loader());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [loader]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  return { data, loading, error, reload };
+}
+
+function AdminDataState({
+  loading,
+  error,
+  empty,
+  onRetry,
+  children,
+}: {
+  loading: boolean;
+  error: string;
+  empty: boolean;
+  onRetry: () => void;
+  children: React.ReactNode;
+}) {
+  if (loading)
+    return (
+      <p className="admin-data-state" role="status" aria-live="polite">
+        Loading sample data…
+      </p>
+    );
+  if (error)
+    return (
+      <div className="admin-data-error" role="alert">
+        <span>Could not load sample data: {error}</span>
+        <button className="admin-outline-button" onClick={onRetry}>
+          Retry
+        </button>
+      </div>
+    );
+  if (empty)
+    return (
+      <p className="admin-data-state" role="status">
+        No sample results found.
+      </p>
+    );
+  return children;
+}
+
 function UsersScreen() {
   const session = readSession()!;
-  const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [query, setQuery] = useState(
     new URLSearchParams(window.location.search).get('q') ?? '',
   );
   const actions = useAdminAction();
-  useEffect(() => {
-    void mockAdminService.getUsers(query).then(setUsers);
-  }, [query]);
+  const loadUsers = useCallback(
+    () => mockAdminService.getUsers(query),
+    [query],
+  );
+  const resource = useAdminQuery(loadUsers);
+  const users = resource.data ?? [];
   return (
     <>
       <PageHeading title="Users" subtitle="Search and manage demo accounts" />
@@ -645,55 +701,62 @@ function UsersScreen() {
         </label>
         <span>{users.length} sample users</span>
       </div>
-      <DataTable headers={['User', 'Email', 'Role', 'Status', 'Actions']}>
-        {users.map((user) => (
-          <tr key={user.id}>
-            <td>
-              <Link to={`/users/${user.id}`}>{user.name}</Link>
-            </td>
-            <td>{user.email}</td>
-            <td>{user.role}</td>
-            <td>
-              <span className={`admin-status ${user.status}`}>
-                {user.status}
-              </span>
-            </td>
-            <td>
-              {user.id === session.userId ? (
-                <span className="admin-muted">Current account</span>
-              ) : (
-                <button
-                  className="admin-table-action"
-                  onClick={() =>
-                    actions.setPendingAction({
-                      title:
-                        user.status === 'active'
-                          ? 'Suspend this user?'
-                          : 'Reactivate this user?',
-                      description:
-                        'This action will be recorded in the audit log.',
-                      confirmLabel:
-                        user.status === 'active'
-                          ? 'Suspend user'
-                          : 'Reactivate user',
-                      requireReason: true,
-                      action: (reason) =>
-                        mockAdminService.setUserStatus(
-                          session.userId,
-                          user.id,
-                          user.status === 'active' ? 'suspended' : 'active',
-                          reason,
-                        ),
-                    })
-                  }
-                >
-                  {user.status === 'active' ? 'Suspend' : 'Reactivate'}
-                </button>
-              )}
-            </td>
-          </tr>
-        ))}
-      </DataTable>
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={users.length === 0}
+        onRetry={() => void resource.reload()}
+      >
+        <DataTable headers={['User', 'Email', 'Role', 'Status', 'Actions']}>
+          {users.map((user) => (
+            <tr key={user.id}>
+              <td>
+                <Link to={`/users/${user.id}`}>{user.name}</Link>
+              </td>
+              <td>{user.email}</td>
+              <td>{user.role}</td>
+              <td>
+                <span className={`admin-status ${user.status}`}>
+                  {user.status}
+                </span>
+              </td>
+              <td>
+                {user.id === session.userId ? (
+                  <span className="admin-muted">Current account</span>
+                ) : (
+                  <button
+                    className="admin-table-action"
+                    onClick={() =>
+                      actions.setPendingAction({
+                        title:
+                          user.status === 'active'
+                            ? 'Suspend this user?'
+                            : 'Reactivate this user?',
+                        description:
+                          'This action will be recorded in the audit log.',
+                        confirmLabel:
+                          user.status === 'active'
+                            ? 'Suspend user'
+                            : 'Reactivate user',
+                        requireReason: true,
+                        action: (reason) =>
+                          mockAdminService.setUserStatus(
+                            session.userId,
+                            user.id,
+                            user.status === 'active' ? 'suspended' : 'active',
+                            reason,
+                          ),
+                      })
+                    }
+                  >
+                    {user.status === 'active' ? 'Suspend' : 'Reactivate'}
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
       {actions.toastElement}
       {actions.modal}
     </>
@@ -704,15 +767,30 @@ function UserDetailScreen() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const session = readSession()!;
-  const [user, setUser] = useState<AdminUserRecord | null>(null);
-  const actions = useAdminAction();
-  useEffect(() => {
-    mockAdminService
-      .getUsers()
-      .then((users) => setUser(users.find((item) => item.id === id) ?? null));
+  const loadUser = useCallback(async () => {
+    const users = await mockAdminService.getUsers();
+    return users.find((item) => item.id === id) ?? null;
   }, [id]);
-  if (!user)
-    return <PageHeading title="User detail" subtitle="Loading sample user…" />;
+  const resource = useAdminQuery(loadUser);
+  const user = resource.data ?? null;
+  const actions = useAdminAction();
+  if (resource.loading || resource.error || !user)
+    return (
+      <>
+        <PageHeading
+          title="User detail"
+          subtitle="Sample user account details"
+        />
+        <AdminDataState
+          loading={resource.loading}
+          error={resource.error}
+          empty={!resource.loading && !resource.error}
+          onRetry={() => void resource.reload()}
+        >
+          <></>
+        </AdminDataState>
+      </>
+    );
   return (
     <>
       <button className="admin-back-link" onClick={() => navigate('/users')}>
@@ -781,11 +859,9 @@ function UserDetailScreen() {
 }
 
 function ModerationScreen() {
-  const [items, setItems] = useState<Property[]>([]);
-  const load = () => mockAdminService.listPending().then(setItems);
-  useEffect(() => {
-    void load();
-  }, []);
+  const loadPending = useCallback(() => mockAdminService.listPending(), []);
+  const resource = useAdminQuery(loadPending);
+  const items = resource.data ?? [];
   return (
     <>
       <PageHeading
@@ -795,27 +871,34 @@ function ModerationScreen() {
       <div className="admin-toolbar">
         <span>{items.length} listings in the sample queue</span>
       </div>
-      <DataTable
-        headers={['Listing', 'Purpose', 'Locality', 'Submitted', 'Status']}
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={items.length === 0}
+        onRetry={() => void resource.reload()}
       >
-        {items.map((item) => (
-          <tr key={item.id}>
-            <td>
-              <Link to={`/moderation/${item.id}`}>{item.title}</Link>
-            </td>
-            <td>{item.purpose}</td>
-            <td>{item.locality}</td>
-            <td>
-              {item.postedDaysAgo === 0
-                ? 'Today'
-                : `${item.postedDaysAgo} day ago`}
-            </td>
-            <td>
-              <span className="admin-table-status">Pending</span>
-            </td>
-          </tr>
-        ))}
-      </DataTable>
+        <DataTable
+          headers={['Listing', 'Purpose', 'Locality', 'Submitted', 'Status']}
+        >
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td>
+                <Link to={`/moderation/${item.id}`}>{item.title}</Link>
+              </td>
+              <td>{item.purpose}</td>
+              <td>{item.locality}</td>
+              <td>
+                {item.postedDaysAgo === 0
+                  ? 'Today'
+                  : `${item.postedDaysAgo} day ago`}
+              </td>
+              <td>
+                <span className="admin-table-status">Pending</span>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
     </>
   );
 }
@@ -824,23 +907,28 @@ function ListingReviewScreen() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const session = readSession()!;
-  const [listing, setListing] = useState<Property | null>(null);
-  const actions = useAdminAction();
-  useEffect(() => {
-    void mockAdminService
-      .listPending()
-      .then((items) =>
-        setListing(items.find((item) => item.id === id) ?? null),
-      );
+  const loadListing = useCallback(async () => {
+    const items = await mockAdminService.listPending();
+    return items.find((item) => item.id === id) ?? null;
   }, [id]);
-  if (!listing)
+  const resource = useAdminQuery(loadListing);
+  const listing = resource.data ?? null;
+  const actions = useAdminAction();
+  if (resource.loading || resource.error || !listing)
     return (
       <>
         <PageHeading
           title="Listing review"
-          subtitle="This sample listing is no longer pending."
+          subtitle="Review sample listing details and moderation actions"
         />
-        <Link to="/moderation">Return to moderation</Link>
+        <AdminDataState
+          loading={resource.loading}
+          error={resource.error}
+          empty={!resource.loading && !resource.error}
+          onRetry={() => void resource.reload()}
+        >
+          <Link to="/moderation">Return to moderation</Link>
+        </AdminDataState>
       </>
     );
   const run = (
@@ -963,60 +1051,67 @@ function ListingReviewScreen() {
 }
 
 function ReportsScreen() {
-  const [reports, setReports] = useState<AdminReport[]>([]);
+  const loadReports = useCallback(() => mockAdminService.getReports(), []);
+  const resource = useAdminQuery(loadReports);
+  const reports = resource.data ?? [];
   const session = readSession()!;
   const actions = useAdminAction();
-  const load = () => mockAdminService.getReports().then(setReports);
-  useEffect(() => {
-    void load();
-  }, []);
   return (
     <>
       <PageHeading title="Reports" subtitle="Review sample user reports" />
-      <DataTable headers={['Reason', 'Listing', 'Details', 'Status', 'Action']}>
-        {reports.map((report) => (
-          <tr key={report.id}>
-            <td className="capitalize">{report.reason}</td>
-            <td>
-              <Link to={`/moderation/${report.propertyId}`}>
-                {report.propertyId}
-              </Link>
-            </td>
-            <td>{report.details}</td>
-            <td>
-              <span
-                className={`admin-status ${report.status === 'open' ? 'suspended' : 'active'}`}
-              >
-                {report.status}
-              </span>
-            </td>
-            <td>
-              {report.status === 'open' && (
-                <button
-                  className="admin-table-action"
-                  onClick={() =>
-                    actions.setPendingAction({
-                      title: 'Resolve this report?',
-                      description:
-                        'Add a resolution note. The report action will be audited.',
-                      confirmLabel: 'Resolve report',
-                      requireReason: true,
-                      action: (reason) =>
-                        mockAdminService.resolveReport(
-                          session.userId,
-                          report.id,
-                          reason,
-                        ),
-                    })
-                  }
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={reports.length === 0}
+        onRetry={() => void resource.reload()}
+      >
+        <DataTable
+          headers={['Reason', 'Listing', 'Details', 'Status', 'Action']}
+        >
+          {reports.map((report) => (
+            <tr key={report.id}>
+              <td className="capitalize">{report.reason}</td>
+              <td>
+                <Link to={`/moderation/${report.propertyId}`}>
+                  {report.propertyId}
+                </Link>
+              </td>
+              <td>{report.details}</td>
+              <td>
+                <span
+                  className={`admin-status ${report.status === 'open' ? 'suspended' : 'active'}`}
                 >
-                  Resolve
-                </button>
-              )}
-            </td>
-          </tr>
-        ))}
-      </DataTable>
+                  {report.status}
+                </span>
+              </td>
+              <td>
+                {report.status === 'open' && (
+                  <button
+                    className="admin-table-action"
+                    onClick={() =>
+                      actions.setPendingAction({
+                        title: 'Resolve this report?',
+                        description:
+                          'Add a resolution note. The report action will be audited.',
+                        confirmLabel: 'Resolve report',
+                        requireReason: true,
+                        action: (reason) =>
+                          mockAdminService.resolveReport(
+                            session.userId,
+                            report.id,
+                            reason,
+                          ),
+                      })
+                    }
+                  >
+                    Resolve
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
       {actions.toastElement}
       {actions.modal}
     </>
@@ -1024,58 +1119,63 @@ function ReportsScreen() {
 }
 
 function TaxonomyScreen() {
-  const [items, setItems] = useState<AdminTaxonomyItem[]>([]);
+  const loadTaxonomy = useCallback(() => mockAdminService.getTaxonomy(), []);
+  const resource = useAdminQuery(loadTaxonomy);
+  const items = resource.data ?? [];
   const session = readSession()!;
   const actions = useAdminAction();
-  const load = () => mockAdminService.getTaxonomy().then(setItems);
-  useEffect(() => {
-    void load();
-  }, []);
   return (
     <>
       <PageHeading
         title="Taxonomy"
         subtitle="Manage sample cities, localities, property types and amenities"
       />
-      <DataTable headers={['Category', 'Name', 'Status', 'Action']}>
-        {items.map((item) => (
-          <tr key={item.id}>
-            <td>{item.category}</td>
-            <td>{item.label}</td>
-            <td>
-              <span
-                className={`admin-status ${item.status === 'active' ? 'active' : 'suspended'}`}
-              >
-                {item.status}
-              </span>
-            </td>
-            <td>
-              <button
-                className="admin-table-action"
-                onClick={() =>
-                  actions.setPendingAction({
-                    title: `${item.status === 'active' ? 'Deactivate' : 'Activate'} ${item.label}?`,
-                    description:
-                      'The change will be recorded in the audit log.',
-                    confirmLabel:
-                      item.status === 'active' ? 'Deactivate' : 'Activate',
-                    requireReason: true,
-                    action: (reason) =>
-                      mockAdminService.setTaxonomyStatus(
-                        session.userId,
-                        item.id,
-                        item.status === 'active' ? 'inactive' : 'active',
-                        reason,
-                      ),
-                  })
-                }
-              >
-                {item.status === 'active' ? 'Deactivate' : 'Activate'}
-              </button>
-            </td>
-          </tr>
-        ))}
-      </DataTable>
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={items.length === 0}
+        onRetry={() => void resource.reload()}
+      >
+        <DataTable headers={['Category', 'Name', 'Status', 'Action']}>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td>{item.category}</td>
+              <td>{item.label}</td>
+              <td>
+                <span
+                  className={`admin-status ${item.status === 'active' ? 'active' : 'suspended'}`}
+                >
+                  {item.status}
+                </span>
+              </td>
+              <td>
+                <button
+                  className="admin-table-action"
+                  onClick={() =>
+                    actions.setPendingAction({
+                      title: `${item.status === 'active' ? 'Deactivate' : 'Activate'} ${item.label}?`,
+                      description:
+                        'The change will be recorded in the audit log.',
+                      confirmLabel:
+                        item.status === 'active' ? 'Deactivate' : 'Activate',
+                      requireReason: true,
+                      action: (reason) =>
+                        mockAdminService.setTaxonomyStatus(
+                          session.userId,
+                          item.id,
+                          item.status === 'active' ? 'inactive' : 'active',
+                          reason,
+                        ),
+                    })
+                  }
+                >
+                  {item.status === 'active' ? 'Deactivate' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
       {actions.toastElement}
       {actions.modal}
     </>
@@ -1083,61 +1183,66 @@ function TaxonomyScreen() {
 }
 
 function ContentScreen() {
-  const [items, setItems] = useState<AdminContentItem[]>([]);
+  const loadContent = useCallback(() => mockAdminService.getContent(), []);
+  const resource = useAdminQuery(loadContent);
+  const items = resource.data ?? [];
   const session = readSession()!;
   const actions = useAdminAction();
-  const load = () => mockAdminService.getContent().then(setItems);
-  useEffect(() => {
-    void load();
-  }, []);
   return (
     <>
       <PageHeading
         title="Content"
         subtitle="Manage sample homepage and help content"
       />
-      <DataTable headers={['Type', 'Title', 'Status', 'Updated', 'Action']}>
-        {items.map((item) => (
-          <tr key={item.id}>
-            <td>{item.type}</td>
-            <td>{item.title}</td>
-            <td>
-              <span
-                className={`admin-status ${item.status === 'published' ? 'active' : 'suspended'}`}
-              >
-                {item.status}
-              </span>
-            </td>
-            <td>{item.updatedAt}</td>
-            <td>
-              <button
-                className="admin-table-action"
-                onClick={() =>
-                  actions.setPendingAction({
-                    title: `${item.status === 'published' ? 'Move to draft' : 'Publish'} this content?`,
-                    description:
-                      'The content state change will be recorded in the audit log.',
-                    confirmLabel:
-                      item.status === 'published'
-                        ? 'Move to draft'
-                        : 'Publish content',
-                    requireReason: false,
-                    action: (reason) =>
-                      mockAdminService.setContentStatus(
-                        session.userId,
-                        item.id,
-                        item.status === 'published' ? 'draft' : 'published',
-                        reason,
-                      ),
-                  })
-                }
-              >
-                {item.status === 'published' ? 'Move to draft' : 'Publish'}
-              </button>
-            </td>
-          </tr>
-        ))}
-      </DataTable>
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={items.length === 0}
+        onRetry={() => void resource.reload()}
+      >
+        <DataTable headers={['Type', 'Title', 'Status', 'Updated', 'Action']}>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td>{item.type}</td>
+              <td>{item.title}</td>
+              <td>
+                <span
+                  className={`admin-status ${item.status === 'published' ? 'active' : 'suspended'}`}
+                >
+                  {item.status}
+                </span>
+              </td>
+              <td>{item.updatedAt}</td>
+              <td>
+                <button
+                  className="admin-table-action"
+                  onClick={() =>
+                    actions.setPendingAction({
+                      title: `${item.status === 'published' ? 'Move to draft' : 'Publish'} this content?`,
+                      description:
+                        'The content state change will be recorded in the audit log.',
+                      confirmLabel:
+                        item.status === 'published'
+                          ? 'Move to draft'
+                          : 'Publish content',
+                      requireReason: false,
+                      action: (reason) =>
+                        mockAdminService.setContentStatus(
+                          session.userId,
+                          item.id,
+                          item.status === 'published' ? 'draft' : 'published',
+                          reason,
+                        ),
+                    })
+                  }
+                >
+                  {item.status === 'published' ? 'Move to draft' : 'Publish'}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
       {actions.toastElement}
       {actions.modal}
     </>
@@ -1145,30 +1250,32 @@ function ContentScreen() {
 }
 
 function AuditScreen() {
-  const [events, setEvents] = useState<AuditEvent[]>([]);
-  useEffect(() => {
-    mockAdminService.getAuditLog().then(setEvents);
-  }, []);
+  const loadAudit = useCallback(() => mockAdminService.getAuditLog(), []);
+  const resource = useAdminQuery(loadAudit);
+  const events = resource.data ?? [];
   return (
     <>
       <PageHeading title="Audit log" subtitle="Recorded sample admin actions" />
-      <DataTable headers={['Action', 'Target', 'Actor', 'Reason', 'Timestamp']}>
-        {events.map((event) => (
-          <tr key={event.id}>
-            <td>{event.action}</td>
-            <td>{event.targetId}</td>
-            <td>{event.actorId}</td>
-            <td>{event.reason || '—'}</td>
-            <td>{new Date(event.createdAt).toLocaleString('en-IN')}</td>
-          </tr>
-        ))}
-      </DataTable>
-      {events.length === 0 && (
-        <p className="admin-empty-note">
-          Admin actions will appear here after a moderation, user, report,
-          taxonomy or content change.
-        </p>
-      )}
+      <AdminDataState
+        loading={resource.loading}
+        error={resource.error}
+        empty={events.length === 0}
+        onRetry={() => void resource.reload()}
+      >
+        <DataTable
+          headers={['Action', 'Target', 'Actor', 'Reason', 'Timestamp']}
+        >
+          {events.map((event) => (
+            <tr key={event.id}>
+              <td>{event.action}</td>
+              <td>{event.targetId}</td>
+              <td>{event.actorId}</td>
+              <td>{event.reason || '—'}</td>
+              <td>{new Date(event.createdAt).toLocaleString('en-IN')}</td>
+            </tr>
+          ))}
+        </DataTable>
+      </AdminDataState>
     </>
   );
 }

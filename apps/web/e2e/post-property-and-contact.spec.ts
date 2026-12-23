@@ -6,14 +6,12 @@ async function signIn(page: Page, email: string) {
 }
 
 async function signInAtLogin(page: Page, email: string) {
-  if (await page.getByRole('tab', { name: 'Email & Password' }).isVisible()) {
-    const active = await page
-      .getByRole('tab', { name: 'Email & Password' })
-      .getAttribute('aria-selected');
-    if (active !== 'true')
-      await page.getByRole('tab', { name: 'Email & Password' }).click();
+  const emailField = page.getByLabel('Email', { exact: true });
+  if (!(await emailField.isVisible())) {
+    await page.getByRole('tab', { name: 'Email & Password' }).click();
+    await expect(emailField).toBeVisible();
   }
-  await page.getByLabel('Email', { exact: true }).fill(email);
+  await emailField.fill(email);
   await page.getByLabel('Password', { exact: true }).fill('Demo@1234');
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL(/\/dashboard\//);

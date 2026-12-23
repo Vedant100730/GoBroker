@@ -32,3 +32,17 @@ Items below are deliberately unresolved. Do not infer business rules from the UI
 ## Mobile navigation
 
 - Approve the proposed bottom tabs: Home, Search, Saved, Activity, Profile. They remain unapproved; the mobile prototype keeps buyer and owner tab lists in a separate navigation configuration so the structure can be replaced after a decision.
+
+## Backend and release acceptance still required
+
+- Implement and verify real authentication, server-side roles and ownership checks, OTP expiry/resend/attempt limits, Google OAuth clients, password recovery, secure token storage, refresh and revocation.
+- Decide API contracts and production behavior for persistence, idempotency, rate limits, upload security, notification delivery, retry strategy, monitoring and backups.
+- Agree supported Chrome/Safari/Edge and iOS/Android versions, performance targets, accessibility acceptance criteria, privacy policies, and release/deployment requirements.
+- Test on supported Android and iOS devices, including keyboard behavior, background/foreground, platform back navigation, permissions, and push notifications. The current workspace run was not a device test.
+- Confirm all unresolved business rules already listed above, including role permissions, commercial categories, phone reveal, exact-address privacy, listing media limits, visit cancellation, and notification policies.
+
+## Phase 7 verification notes
+
+- Web, admin, and mobile UI source checks cover the local mock implementations only. They do not establish the production, security, platform compatibility, accessibility conformance, SEO, observability, backup, or performance requirements above.
+- The mobile bottom tab proposal, supplied temporary logo mark, and Google branding asset remain pending approval.
+- Mobile guest browsing, search, property details, and sign-in return to the selected property are covered by local component journey tests. Native device behavior remains unverified.

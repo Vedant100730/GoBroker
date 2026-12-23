@@ -4,17 +4,10 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   timeout: 30_000,
+  globalSetup: './e2e/globalSetup.ts',
   use: {
-    baseURL: 'http://127.0.0.1:5203',
+    baseURL: 'http://127.0.0.1:5210',
     channel: 'chrome',
     headless: true,
-    trace: 'retain-on-failure',
-  },
-  webServer: {
-    command:
-      'node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5203 --strictPort',
-    url: 'http://127.0.0.1:5203',
-    reuseExistingServer: true,
-    timeout: 30_000,
   },
 });

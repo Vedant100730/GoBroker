@@ -6,6 +6,7 @@ export type AppSession = {
   role: Extract<UserRole, 'buyer' | 'tenant' | 'owner'>;
   displayName: string;
   email?: string;
+  isGuest?: boolean;
 };
 
 export type AuthStackParamList = {
@@ -20,6 +21,7 @@ export type AuthStackParamList = {
 
 export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
+  SignInGate: { propertyId: string };
   PropertyDetail: { propertyId: string };
   ListingWizard: undefined;
   Enquiries: undefined;

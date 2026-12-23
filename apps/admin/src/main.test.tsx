@@ -7,11 +7,14 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AdminApp } from './AdminApp';
+import { setMockMode, setSimulatedLatency } from '@gobroker/shared';
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
   window.history.replaceState({}, '', '/');
+  setMockMode('normal');
+  setSimulatedLatency(null);
 });
 
 describe('admin entry and access', () => {
@@ -38,5 +41,29 @@ describe('admin entry and access', () => {
         screen.getByRole('heading', { name: 'GoBroker Admin' }),
       ).toBeTruthy(),
     );
+  });
+
+  it('announces and can retry an offline users request', async () => {
+    setSimulatedLatency(0);
+    setMockMode('offline');
+    localStorage.setItem(
+      'gobroker.admin-demo-session',
+      JSON.stringify({
+        userId: 'user-admin',
+        name: 'Demo Admin',
+        email: 'admin@example.com',
+        role: 'admin',
+      }),
+    );
+    window.history.pushState({}, '', '/users');
+    render(<AdminApp />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load sample data',
+    );
+    setMockMode('normal');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByRole('link', { name: 'Demo Buyer' }),
+    ).toBeTruthy();
   });
 });

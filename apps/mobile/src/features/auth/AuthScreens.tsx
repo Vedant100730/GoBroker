@@ -285,6 +285,19 @@ export function LoginScreen({ navigation, onSession }: LoginProps) {
           <Text style={auth.signupLink}>Sign Up</Text>
         </Pressable>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          onSession({
+            userId: 'guest',
+            role: 'buyer',
+            displayName: 'Guest',
+            isGuest: true,
+          })
+        }
+      >
+        <Text style={auth.guestLink}>Browse properties as guest</Text>
+      </Pressable>
     </ScreenFrame>
   );
 }
@@ -831,6 +844,13 @@ const auth = StyleSheet.create({
     justifyContent: 'center',
   },
   signupLink: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  guestLink: {
+    color: colors.primary,
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: '600',
+    paddingVertical: 8,
+  },
   demoHint: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   successMark: {
     width: 52,

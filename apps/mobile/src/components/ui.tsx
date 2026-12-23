@@ -13,6 +13,7 @@ import {
   type ImageStyle,
   type StyleProp,
   type TextInputProps,
+  type ViewProps,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -199,8 +200,25 @@ export function InlineAction({
 export function Card({
   children,
   style,
-}: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityLiveRegion,
+}: PropsWithChildren<{
+  style?: StyleProp<ViewStyle>;
+  accessibilityRole?: ViewProps['accessibilityRole'];
+  accessibilityLabel?: string;
+  accessibilityLiveRegion?: ViewProps['accessibilityLiveRegion'];
+}>) {
+  return (
+    <View
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      style={[styles.card, style]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function Heading({
@@ -231,6 +249,8 @@ export function Notice({
 }) {
   return (
     <Card
+      accessibilityRole={tone === 'error' ? 'alert' : 'summary'}
+      accessibilityLiveRegion={tone === 'error' ? 'assertive' : 'polite'}
       style={[
         styles.notice,
         tone === 'error' && styles.noticeError,

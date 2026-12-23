@@ -167,6 +167,9 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState('');
   const [requestError, setRequestError] = useState('');
+  const [retryAction, setRetryAction] = useState<(() => Promise<void>) | null>(
+    null,
+  );
   const [cooldown, setCooldown] = useState(30);
 
   useEffect(() => {
@@ -181,9 +184,11 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
   const clearErrors = () => {
     setFieldError('');
     setRequestError('');
+    setRetryAction(null);
   };
   const runRequest = async (action: () => Promise<void>) => {
     clearErrors();
+    setRetryAction(() => action);
     setLoading(true);
     try {
       await action();
@@ -626,14 +631,16 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
             (requestError.toLowerCase().includes('offline') ? (
               <OfflineState
                 onRetry={() => {
-                  setRequestError('');
+                  if (retryAction) void runRequest(retryAction);
                 }}
               />
             ) : (
               <ErrorState
                 title="Unable to continue"
                 description={requestError}
-                onRetry={() => setRequestError('')}
+                onRetry={() => {
+                  if (retryAction) void runRequest(retryAction);
+                }}
               />
             ))}
         </AuthCard>
