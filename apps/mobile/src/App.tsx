@@ -1,22 +1,77 @@
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppProvider, useAppSession } from './context';
+import { colors } from './components/ui';
+import { AuthNavigator } from './features/auth/AuthScreens';
+import {
+  EnquiriesScreen,
+  ListingWizardScreen,
+  NotificationsScreen,
+  PropertyDetailScreen,
+  VisitsScreen,
+} from './features/workspace/WorkspaceScreens';
+import { MainTabs } from './navigation/MainTabs';
+import { rootNavigationRef } from './navigation/ref';
+import type { RootStackParamList } from './navigation/types';
 
-export default function App() {
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+function AppNavigator() {
+  const { session, setSession } = useAppSession();
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>GoBroker</Text>
-      <Text>Frontend foundation is ready.</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer ref={rootNavigationRef}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="Main">
+          {() =>
+            session ? (
+              <MainTabs session={session} />
+            ) : (
+              <AuthNavigator onSession={setSession} />
+            )
+          }
+        </Stack.Screen>
+        {session && (
+          <>
+            <Stack.Screen
+              name="PropertyDetail"
+              component={PropertyDetailScreen}
+            />
+            <Stack.Screen
+              name="ListingWizard"
+              component={ListingWizardScreen}
+            />
+            <Stack.Screen name="Enquiries" component={EnquiriesScreen} />
+            <Stack.Screen name="Visits" component={VisitsScreen} />
+            <Stack.Screen
+              name="Notifications"
+              component={NotificationsScreen}
+            />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  title: { color: '#155EEF', fontSize: 28, fontWeight: '700', marginBottom: 8 },
-});
+export default function App() {
+  const [session, setSession] = useState<
+    import('./navigation/types').AppSession | null
+  >(null);
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <AppProvider value={{ session, setSession }}>
+        <AppNavigator />
+      </AppProvider>
+    </SafeAreaProvider>
+  );
+}

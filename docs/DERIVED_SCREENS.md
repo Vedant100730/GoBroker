@@ -26,4 +26,4 @@ Destructive or state-changing actions open a confirmation dialog. Actions that r
 ## Mobile
 
 - Splash, OTP, email login, registration, role selection, home, search, filters, results, property detail, favourites, enquiries, visits, notifications, profile, post-property wizard, photo management, preview, owner dashboard, listing status/edit.
-- The proposed bottom tab navigation is unapproved and tracked separately in `OPEN_QUESTIONS.md`.
+- The proposed bottom tab navigation remains unapproved and is isolated in a replaceable navigation config; see `OPEN_QUESTIONS.md`.

@@ -31,4 +31,4 @@ Items below are deliberately unresolved. Do not infer business rules from the UI
 
 ## Mobile navigation
 
-- Approve the proposed bottom tabs: Home, Search, Saved, Activity, Profile. They are not approved for implementation until a decision is recorded.
+- Approve the proposed bottom tabs: Home, Search, Saved, Activity, Profile. They remain unapproved; the mobile prototype keeps buyer and owner tab lists in a separate navigation configuration so the structure can be replaced after a decision.
