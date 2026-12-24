@@ -20,18 +20,17 @@ Screens without a Figma frame are **derived**: reuse the same components and lis
 
 ## 2. Stack
 
-- Monorepo with pnpm workspaces: `apps/web`, `apps/admin`, `apps/mobile`, `packages/shared`.
-- Web and admin: React, TypeScript (strict), Vite, React Router, Tailwind CSS, TanStack Query, React Hook Form, Zod.
-- Mobile: React Native with Expo, TypeScript, React Navigation, TanStack Query, React Hook Form, Zod.
-- Tests: Vitest + Testing Library (web/admin), Jest + React Native Testing Library (mobile), Playwright (web journeys).
+- Monorepo with pnpm workspaces: `apps/web`, `apps/mobile`, `packages/shared`. The website and admin panel are routes in the same web app; admin begins at `/admin`.
+- Web and admin: React, TypeScript (strict), Vite, React Router, Zod, CSS.
+- Mobile: React Native with Expo, TypeScript, React Navigation, Zod.
+- Tests: Vitest + Testing Library (web, including admin), Jest + React Native Testing Library (mobile), Playwright (web journeys).
 - ESLint, Prettier, `.env.example`, no secrets in the repository.
 - `packages/shared`: types, design tokens, Zod schemas, mock data, service interfaces. No DOM or React Native code.
 - Next.js is NOT approved. Public pages will need SEO; record this as an open question.
 
 ```
-apps/web/src/{app,routes,features/{auth,search,property,owner,seeker},components,assets}
-apps/admin/src/{app,routes,features,components}
-apps/mobile/src/{navigation,screens,features,components,assets}
+apps/web/src/{components,features/{auth,admin,dashboard,marketplace}}
+apps/mobile/src/{navigation,features/{auth,workspace},components}
 packages/shared/src/{types,tokens,schemas,mocks,services}
 ```
 

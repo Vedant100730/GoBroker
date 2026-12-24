@@ -26,7 +26,7 @@ pnpm --filter @gobroker/web dev
 
 Open the website at `http://localhost:5174`. The admin panel is available at `/admin` (redirects to `/admin/login`).
 
-Admin screens live in `apps/web/src/features/admin` and use the website router and shared bundle. The small `apps/admin` workspace is retained as a compatibility entry that points to the same admin component; the root `pnpm dev` command starts only the combined website/admin frontend (plus the separate mobile app).
+Admin screens live in `apps/web/src/features/admin` and use the website router and shared bundle. The root `pnpm dev` command starts the combined website/admin frontend and the separate mobile app.
 
 Buyer/Tenant, Owner, Broker/Agent, and Builder can all choose a role during demo registration. Broker/Agent and Builder do not require an approval step in this prototype. Their workspace currently uses the listing-provider flows. Production role rules and permissions still need backend implementation.
 
