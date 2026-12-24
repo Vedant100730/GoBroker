@@ -1,6 +1,6 @@
 # GoBroker frontend
 
-Frontend-only pnpm monorepo for the GoBroker website, admin panel, and Expo mobile app. All services use dummy data. There is no backend or production authentication.
+Frontend-only pnpm workspace for the GoBroker website and admin panel in one React frontend, plus an Expo mobile app. All services use dummy data. There is no backend or production authentication.
 
 ## Requirements
 
@@ -16,16 +16,19 @@ Frontend-only pnpm monorepo for the GoBroker website, admin panel, and Expo mobi
 pnpm install --frozen-lockfile
 ```
 
-## Start the web and admin apps
+## Start the web and admin frontend
 
 Run each command in its own terminal from the repository root:
 
 ```sh
 pnpm --filter @gobroker/web dev
-pnpm --filter @gobroker/admin dev
 ```
 
-The web app runs at `http://localhost:5173`; the admin panel runs at `http://localhost:5174`.
+Open the website at `http://localhost:5174`. The admin panel is available at `/admin` (redirects to `/admin/login`).
+
+Admin screens live in `apps/web/src/features/admin` and use the website router and shared bundle. The small `apps/admin` workspace is retained as a compatibility entry that points to the same admin component; the root `pnpm dev` command starts only the combined website/admin frontend (plus the separate mobile app).
+
+Buyer/Tenant, Owner, Broker/Agent, and Builder can all choose a role during demo registration. Broker/Agent and Builder do not require an approval step in this prototype. Their workspace currently uses the listing-provider flows. Production role rules and permissions still need backend implementation.
 
 ## Start the mobile app
 
@@ -65,7 +68,7 @@ pnpm build
 pnpm format:check
 ```
 
-`pnpm build` exports web/admin production bundles and Expo Android/iOS JavaScript bundles. It does not create an installable APK or IPA.
+`pnpm build` exports the combined website/admin production bundle and Expo Android/iOS JavaScript bundles. It does not create an installable APK or IPA.
 
 ## Project rules and scope
 

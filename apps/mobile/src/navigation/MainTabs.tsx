@@ -7,7 +7,11 @@ import type { MainTabParamList } from './types';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs({ session }: { session: AppSession }) {
-  const tabs = session.role === 'owner' ? ownerTabConfig : buyerTabConfig;
+  const listingRole =
+    session.role === 'owner' ||
+    session.role === 'broker' ||
+    session.role === 'builder';
+  const tabs = listingRole ? ownerTabConfig : buyerTabConfig;
   return (
     <Tab.Navigator
       initialRouteName="Home"

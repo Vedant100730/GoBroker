@@ -34,6 +34,7 @@ import type {
   OwnerListingDraftInput,
   Property,
   PropertyReport,
+  UserRole,
   VisitRequest,
 } from './types';
 import { ownerListingSubmitSchema } from './schemas';
@@ -67,6 +68,14 @@ export interface AuthService {
   sendOtp(mobile: string): Promise<{ sent: boolean; expiresInSeconds: number }>;
   verifyOtp(mobile: string, otp: string): Promise<DemoUser | null>;
   register(input: RegistrationInput): Promise<DemoUser>;
+  selectRole(
+    userId: string,
+    role: Extract<
+      UserRole,
+      'buyer' | 'tenant' | 'owner' | 'broker' | 'builder'
+    >,
+    profile?: Pick<DemoUser, 'name' | 'email' | 'mobile'>,
+  ): Promise<DemoUser>;
   googleSignIn(): Promise<DemoUser>;
   logout(): Promise<void>;
 }
@@ -175,6 +184,7 @@ const adminReports = [...mockAdminReports];
 const adminTaxonomy = [...mockAdminTaxonomy];
 const adminContent = [...mockAdminContent];
 const activeUsers = new Map<string, DemoUser>();
+const registeredUsers = new Map<string, DemoUser>();
 const ownerDrafts: OwnerListingDraft[] = [];
 const submittedOwnerListings: OwnerListing[] = [];
 const serviceError = (message: string): Error => new Error(message);
@@ -195,8 +205,12 @@ export const mockAuthService: AuthService = {
     const valid = loginSchema.parse(input);
     const user =
       valid.method === 'email'
-        ? demoUsers.find((candidate) => candidate.email === valid.email)
-        : demoUsers.find((candidate) => candidate.mobile === valid.mobile);
+        ? [...demoUsers, ...registeredUsers.values()].find(
+            (candidate) => candidate.email === valid.email,
+          )
+        : [...demoUsers, ...registeredUsers.values()].find(
+            (candidate) => candidate.mobile === valid.mobile,
+          );
     if (!user || (valid.method === 'email' && valid.password !== 'Demo@1234'))
       throw serviceError('Unable to sign in with those details.');
     activeUsers.set(user.id, user);
@@ -211,7 +225,9 @@ export const mockAuthService: AuthService = {
   },
   async verifyOtp(mobile, otp) {
     mobileSchema.parse(mobile);
-    const user = demoUsers.find((candidate) => candidate.mobile === mobile);
+    const user = [...demoUsers, ...registeredUsers.values()].find(
+      (candidate) => candidate.mobile === mobile,
+    );
     if (otp !== '123456') throw serviceError('Unable to verify that code.');
     if (user) activeUsers.set(user.id, user);
     return request(user ?? null, null);
@@ -226,6 +242,30 @@ export const mockAuthService: AuthService = {
       activeRole: 'buyer',
     };
     activeUsers.set(user.id, user);
+    registeredUsers.set(user.id, user);
+    return request(user, user);
+  },
+  async selectRole(userId, role, profile) {
+    const existing =
+      registeredUsers.get(userId) ??
+      activeUsers.get(userId) ??
+      demoUsers.find((candidate) => candidate.id === userId);
+    const user: DemoUser = {
+      ...(existing ?? {
+        id: userId,
+        name: profile?.name ?? 'New member',
+        roles: [],
+        activeRole: role,
+        ...(profile?.email ? { email: profile.email } : {}),
+        ...(profile?.mobile ? { mobile: profile.mobile } : {}),
+      }),
+      roles: existing?.roles.includes(role)
+        ? existing.roles
+        : [...(existing?.roles ?? []), role],
+      activeRole: role,
+    };
+    activeUsers.set(user.id, user);
+    registeredUsers.set(user.id, user);
     return request(user, user);
   },
   async googleSignIn() {

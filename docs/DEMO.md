@@ -12,7 +12,7 @@ This is a frontend prototype. All listed accounts, sign-in, property updates, en
 | Moderator  | `moderator@example.com`                 | `Demo@1234`      |
 | Mobile OTP | Any valid 10-digit Indian mobile number | `123456`         |
 
-The Google button signs in a mock user. It does not open Google OAuth. A new mobile number uses the role-selection step. Broker and Builder roles are disabled pending product approval.
+The Google button signs in a mock user. It does not open Google OAuth. A new mobile number uses the role-selection step. Buyer/Tenant, Owner, Broker/Agent, and Builder can select their role directly in this demo without an approval step. Broker/Agent and Builder currently use the listing-provider workspace. Production policies and backend permissions still need implementation.
 
 ## Start the apps
 
@@ -21,10 +21,9 @@ From the repository root:
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter @gobroker/web dev
-pnpm --filter @gobroker/admin dev
 ```
 
-Open `http://localhost:5173` for the website or `http://localhost:5174` for the admin panel. Start the mobile app in a separate terminal with `pnpm --filter @gobroker/mobile exec expo start`, then scan its QR code using Expo Go. A computer and physical phone should be on the same Wi-Fi; use `--tunnel` if local discovery is blocked.
+Open `http://localhost:5174` for the website; the admin panel is under `/admin` on that site and redirects to `/admin/login`. Start the mobile app in a separate terminal with `pnpm --filter @gobroker/mobile exec expo start`, then scan its QR code using Expo Go. A computer and physical phone should be on the same Wi-Fi; use `--tunnel` if local discovery is blocked.
 
 ## Buyer journey
 
@@ -43,7 +42,7 @@ Open `http://localhost:5173` for the website or `http://localhost:5174` for the 
 
 ## Admin and moderation journey
 
-1. Open `http://localhost:5174` and sign in as `admin@example.com` / `Demo@1234`.
+1. Open `http://localhost:5174/admin` and sign in as `admin@example.com` / `Demo@1234`.
 2. Open **Listing moderation**, choose a pending listing, then approve it or choose another action.
 3. Destructive or status-changing actions require confirmation. Actions that require a reason cannot be submitted with an empty reason.
 4. Open **Audit log** to see the sample action entry. Reports can be reviewed and resolved there as well.

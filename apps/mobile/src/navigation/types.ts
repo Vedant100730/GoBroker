@@ -3,7 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type AppSession = {
   userId: string;
-  role: Extract<UserRole, 'buyer' | 'tenant' | 'owner'>;
+  role: Extract<UserRole, 'buyer' | 'tenant' | 'owner' | 'broker' | 'builder'>;
   displayName: string;
   email?: string;
   isGuest?: boolean;
@@ -16,7 +16,12 @@ export type AuthStackParamList = {
   ForgotPassword: undefined;
   ResetSent: { email: string };
   Register: undefined;
-  ChooseRole: { userId?: string; displayName?: string; email?: string };
+  ChooseRole: {
+    userId?: string;
+    displayName?: string;
+    email?: string;
+    mobile?: string;
+  };
 };
 
 export type RootStackParamList = {

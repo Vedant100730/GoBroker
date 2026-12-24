@@ -92,18 +92,25 @@ export function DashboardRoute() {
   const { role = '' } = useParams();
   const session = getDemoSession();
   if (!session) return <Navigate to="/auth/login" replace />;
-  if (!['buyer', 'tenant', 'owner'].includes(role))
+  if (!['buyer', 'tenant', 'owner', 'broker', 'builder'].includes(role))
     return <Navigate to={`/dashboard/${session.role}`} replace />;
   if (role !== session.role)
     return <Navigate to={`/dashboard/${session.role}`} replace />;
-  return <Dashboard kind={role === 'owner' ? 'owner' : 'buyer'} />;
+  return (
+    <Dashboard
+      kind={role === 'buyer' || role === 'tenant' ? 'buyer' : 'owner'}
+    />
+  );
 }
 
 function DashboardHeader({ role }: { role: DashboardRole }) {
   const navigate = useNavigate();
-  const nextRole: DashboardRole = role === 'owner' ? 'buyer' : 'owner';
-  const switchLabel =
-    role === 'owner' ? 'Switch to Buyer / Tenant' : 'Switch to Owner';
+  const isListingRole =
+    role === 'owner' || role === 'broker' || role === 'builder';
+  const nextRole: DashboardRole = isListingRole ? 'buyer' : 'owner';
+  const switchLabel = isListingRole
+    ? 'Switch to Buyer / Tenant'
+    : 'Switch to Owner';
   const switchRole = () => {
     const session = getDemoSession();
     if (session) setDemoSession(session.userId, nextRole);
@@ -505,7 +512,10 @@ function Dashboard({ kind }: { kind: DashboardKind }) {
   const page = pieces[2] ?? 'overview';
   const session = getDemoSession();
   if (!session) return <Navigate to="/auth/login" replace />;
-  if (kind === 'owner' && session.role !== 'owner')
+  if (
+    kind === 'owner' &&
+    (session.role === 'buyer' || session.role === 'tenant')
+  )
     return <Navigate to={`/dashboard/${session.role}`} replace />;
   const menu = kind === 'owner' ? ownerMenu : seekerMenu;
   const active = menu.some((entry) => entry.destination === page);

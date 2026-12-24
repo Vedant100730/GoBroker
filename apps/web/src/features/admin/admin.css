@@ -45,7 +45,7 @@ a:hover {
   padding: 24px;
   background:
     linear-gradient(110deg, rgba(8, 29, 66, 0.82), rgba(8, 29, 66, 0.68)),
-    url('../../../docs/design/assets/hero.png') center/cover no-repeat;
+    url('../../../../../docs/design/assets/hero.png') center/cover no-repeat;
 }
 .admin-login-card {
   width: min(424px, 100%);

@@ -49,7 +49,9 @@ import { getDemoSession } from '../auth/demoSession';
 import heroImageUrl from '../../../../../docs/design/assets/hero.png?url';
 import './workspace-screens.css';
 
-type Role = 'buyer' | 'tenant' | 'owner';
+type Role = 'buyer' | 'tenant' | 'owner' | 'broker' | 'builder';
+const isListingRole = (role: Role) =>
+  role === 'owner' || role === 'broker' || role === 'builder';
 type LoadingStateName = 'loading' | 'ready' | 'failed';
 
 function WorkspaceHeading({
@@ -168,7 +170,7 @@ function SavedProperties({ role }: { role: Role }) {
 }
 
 function EnquiryRows({ role }: { role: Role }) {
-  const ownerView = role === 'owner';
+  const ownerView = isListingRole(role);
   const userId = getDemoSession()?.userId ?? '';
   const [items, setItems] = useState<Enquiry[]>([]);
   const [status, setStatus] = useState<LoadingStateName>('loading');
@@ -343,7 +345,7 @@ function visitLabel(status: VisitRequest['status']) {
   return status.replaceAll('-', ' ');
 }
 function VisitRows({ role }: { role: Role }) {
-  const ownerView = role === 'owner';
+  const ownerView = isListingRole(role);
   const userId = getDemoSession()?.userId ?? '';
   const [items, setItems] = useState<VisitRequest[]>([]);
   const [status, setStatus] = useState<LoadingStateName>('loading');
@@ -570,7 +572,7 @@ function Notifications({ role }: { role: Role }) {
       <WorkspaceHeading
         title="Notifications"
         subtitle={
-          role === 'owner'
+          isListingRole(role)
             ? 'Sample updates about your listings and customer requests.'
             : 'Sample updates about your property activity and requests.'
         }
@@ -1501,18 +1503,18 @@ function OwnerListings() {
 }
 
 export function WorkspaceScreen({ role, page }: { role: Role; page: string }) {
-  if (page === 'post-property' && role === 'owner')
+  if (page === 'post-property' && isListingRole(role))
     return <PostPropertyWizard />;
-  if (page === 'my-listings' && role === 'owner') return <OwnerListings />;
-  if (page === 'enquiries-received' && role === 'owner')
+  if (page === 'my-listings' && isListingRole(role)) return <OwnerListings />;
+  if (page === 'enquiries-received' && isListingRole(role))
     return <EnquiryRows role={role} />;
-  if (page === 'my-enquiries' && role !== 'owner')
+  if (page === 'my-enquiries' && !isListingRole(role))
     return <EnquiryRows role={role} />;
-  if (page === 'visit-calendar' && role === 'owner')
+  if (page === 'visit-calendar' && isListingRole(role))
     return <VisitRows role={role} />;
-  if (page === 'visit-requests' && role !== 'owner')
+  if (page === 'visit-requests' && !isListingRole(role))
     return <VisitRows role={role} />;
-  if (page === 'saved-properties' && role !== 'owner')
+  if (page === 'saved-properties' && !isListingRole(role))
     return <SavedProperties role={role} />;
   if (page === 'notifications') return <Notifications role={role} />;
   return null;

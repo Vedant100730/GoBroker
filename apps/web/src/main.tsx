@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ComponentGallery } from './components/ComponentGallery';
+import { AdminApp } from './features/admin/AdminApp';
 import { AuthPage } from './features/auth/AuthScreens';
 import { DashboardRoute } from './features/dashboard/Dashboards';
 import {
@@ -12,6 +13,7 @@ import {
   SearchRoute,
 } from './features/marketplace/Marketplace';
 import './styles.css';
+import './features/admin/admin.css';
 
 function App() {
   return (
@@ -60,6 +62,7 @@ function App() {
         <Route path="/dashboard/:role" element={<DashboardRoute />} />
         <Route path="/dashboard/:role/:page" element={<DashboardRoute />} />
         <Route path="/dashboard/:role/:page/:id" element={<DashboardRoute />} />
+        <Route path="/admin/*" element={<AdminApp />} />
         {import.meta.env.DEV && (
           <Route path="/__dev/components" element={<ComponentGallery />} />
         )}

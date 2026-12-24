@@ -10,7 +10,7 @@ Items below are deliberately unresolved. Do not infer business rules from the UI
 
 ## Roles and account behaviour
 
-- Are Broker / Agent and Builder accounts enabled, self-registered, or subject to admin approval?
+- **Decided for the frontend demo:** Broker / Agent and Builder can self-register and select their role without an approval step. Their prototype workspace reuses owner listing flows. The backend team still needs approved production permissions, verification and account policy before implementing real access.
 - Can one account hold multiple roles, and what are the permitted role-switching rules?
 - What are Admin versus Moderator permissions?
 - The Phase 4 demo permission split lets Moderators review listings and resolve reports. Admins can also manage users, taxonomy, and content. Confirm this demonstration policy before production.

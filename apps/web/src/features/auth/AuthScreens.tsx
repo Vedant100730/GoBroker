@@ -233,8 +233,7 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
           state: { mobile, returnTo: state?.returnTo },
         });
       else {
-        const role: DashboardRole =
-          user.activeRole === 'owner' ? 'owner' : 'buyer';
+        const role = user.activeRole as DashboardRole;
         setDemoSession(user.id, role);
         navigate(state?.returnTo ?? `/dashboard/${role}`);
       }
@@ -266,7 +265,9 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
       if (
         user.activeRole !== 'buyer' &&
         user.activeRole !== 'tenant' &&
-        user.activeRole !== 'owner'
+        user.activeRole !== 'owner' &&
+        user.activeRole !== 'broker' &&
+        user.activeRole !== 'builder'
       ) {
         throw new Error('Unable to sign in with those details.');
       }
@@ -316,13 +317,19 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
       navigate(state?.returnTo ?? '/dashboard/buyer');
     });
 
-  const selectRole = (role: 'buyer' | 'owner') => {
-    setDemoSession(
+  const selectRole = (role: DashboardRole) => {
+    const userId =
       state?.userId ??
-        (state?.mobile ? `demo-mobile-${state.mobile}` : 'demo-user'),
-      role,
-    );
-    navigate(state?.returnTo ?? `/dashboard/${role}`, { state: { role } });
+      (state?.mobile ? `demo-mobile-${state.mobile}` : 'demo-user');
+    void runRequest(async () => {
+      const user = await mockAuthService.selectRole(userId, role, {
+        name: fullName || 'New member',
+        ...(email ? { email } : {}),
+        ...(state?.mobile ? { mobile: state.mobile } : {}),
+      });
+      setDemoSession(user.id, role);
+      navigate(state?.returnTo ?? `/dashboard/${role}`, { state: { role } });
+    });
   };
 
   const titleByScreen: Partial<Record<AuthScreenId, [string, string]>> = {
@@ -585,25 +592,37 @@ export function AuthPage({ screen }: { screen: AuthScreenId }) {
       <>
         <AuthHeading title={heading[0]} subtitle={heading[1]} />
         <div className="auth-role-options">
-          <Button variant="outline" onClick={() => selectRole('buyer')}>
+          <Button
+            variant="outline"
+            loading={loading}
+            disabled={loading}
+            onClick={() => selectRole('buyer')}
+          >
             Buyer / Tenant
           </Button>
-          <Button variant="outline" onClick={() => selectRole('owner')}>
+          <Button
+            variant="outline"
+            loading={loading}
+            disabled={loading}
+            onClick={() => selectRole('owner')}
+          >
             Owner
           </Button>
           <Button
             variant="outline"
-            disabled
-            title="Approval decision is pending"
+            loading={loading}
+            disabled={loading}
+            onClick={() => selectRole('broker')}
           >
-            Broker / Agent (approval TBD)
+            Broker / Agent
           </Button>
           <Button
             variant="outline"
-            disabled
-            title="Approval decision is pending"
+            loading={loading}
+            disabled={loading}
+            onClick={() => selectRole('builder')}
           >
-            Builder (approval TBD)
+            Builder
           </Button>
         </div>
       </>

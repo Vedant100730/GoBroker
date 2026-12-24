@@ -35,7 +35,15 @@ type LoginProps = NativeStackScreenProps<AuthStackParamList, 'Login'> & {
 type SessionProps = { onSession: (session: AppSession) => void };
 
 function asSession(user: DemoUser): AppSession {
-  const role = user.activeRole === 'owner' ? 'owner' : 'buyer';
+  const role: AppSession['role'] = [
+    'buyer',
+    'tenant',
+    'owner',
+    'broker',
+    'builder',
+  ].includes(user.activeRole)
+    ? (user.activeRole as AppSession['role'])
+    : 'buyer';
   return {
     userId: user.id,
     role,
@@ -154,7 +162,9 @@ export function LoginScreen({ navigation, onSession }: LoginProps) {
       if (
         user.activeRole !== 'buyer' &&
         user.activeRole !== 'tenant' &&
-        user.activeRole !== 'owner'
+        user.activeRole !== 'owner' &&
+        user.activeRole !== 'broker' &&
+        user.activeRole !== 'builder'
       ) {
         throw new Error('Unable to sign in with those details.');
       }
@@ -333,7 +343,10 @@ export function VerifyOtpScreen({
         validation.data,
       );
       if (!user)
-        navigation.navigate('ChooseRole', { displayName: 'New member' });
+        navigation.navigate('ChooseRole', {
+          displayName: 'New member',
+          mobile: route.params.mobile,
+        });
       else onSession(asSession(user));
     } catch (cause) {
       setError(errorMessage(cause));
@@ -668,13 +681,29 @@ export function ChooseRoleScreen({
   route,
   onSession,
 }: NativeStackScreenProps<AuthStackParamList, 'ChooseRole'> & SessionProps) {
-  const choose = (role: 'buyer' | 'owner') =>
-    onSession({
-      userId: route.params.userId ?? `mobile-demo-${Date.now()}`,
-      role,
-      displayName: route.params.displayName ?? 'New member',
-      ...(route.params.email ? { email: route.params.email } : {}),
-    });
+  const [busyRole, setBusyRole] = useState('');
+  const [error, setError] = useState('');
+  const choose = async (role: AppSession['role']) => {
+    setBusyRole(role);
+    setError('');
+    try {
+      const userId = route.params.userId ?? `mobile-demo-${Date.now()}`;
+      const user = await mockAuthService.selectRole(userId, role, {
+        name: route.params.displayName ?? 'New member',
+        ...(route.params.email ? { email: route.params.email } : {}),
+        ...(route.params.mobile ? { mobile: route.params.mobile } : {}),
+      });
+      onSession({
+        userId: user.id,
+        role,
+        displayName: route.params.displayName ?? user.name,
+        ...(route.params.email ? { email: route.params.email } : {}),
+      });
+    } catch (cause) {
+      setError(errorMessage(cause));
+      setBusyRole('');
+    }
+  };
   return (
     <ScreenFrame backgroundColor={colors.surface} contentStyle={auth.authPage}>
       <AuthIntro />
@@ -685,23 +714,38 @@ export function ChooseRoleScreen({
       <Button
         title="Buyer / Tenant"
         variant="outline"
-        onPress={() => choose('buyer')}
-      />
-      <Button title="Owner" variant="outline" onPress={() => choose('owner')} />
-      <Button
-        title="Broker / Agent (approval TBD)"
-        variant="outline"
-        disabled
-        onPress={() => undefined}
+        loading={busyRole === 'buyer'}
+        disabled={!!busyRole}
+        onPress={() => void choose('buyer')}
       />
       <Button
-        title="Builder (approval TBD)"
+        title="Owner"
         variant="outline"
-        disabled
-        onPress={() => undefined}
+        loading={busyRole === 'owner'}
+        disabled={!!busyRole}
+        onPress={() => void choose('owner')}
       />
+      <Button
+        title="Broker / Agent"
+        variant="outline"
+        loading={busyRole === 'broker'}
+        disabled={!!busyRole}
+        onPress={() => void choose('broker')}
+      />
+      <Button
+        title="Builder"
+        variant="outline"
+        loading={busyRole === 'builder'}
+        disabled={!!busyRole}
+        onPress={() => void choose('builder')}
+      />
+      {!!error && (
+        <Text accessibilityRole="alert" style={ui.errorText}>
+          {error}
+        </Text>
+      )}
       <Text style={auth.demoHint}>
-        Your role can be changed only when product rules are approved.
+        Choose the role that best describes how you will use GoBroker.
       </Text>
     </ScreenFrame>
   );

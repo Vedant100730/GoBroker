@@ -1,4 +1,4 @@
-export type DashboardRole = 'buyer' | 'tenant' | 'owner';
+export type DashboardRole = 'buyer' | 'tenant' | 'owner' | 'broker' | 'builder';
 
 export interface DemoSession {
   userId: string;
@@ -23,7 +23,9 @@ export function getDemoSession(): DemoSession | null {
     const session = value as Partial<DemoSession>;
     if (
       typeof session.userId !== 'string' ||
-      !['buyer', 'tenant', 'owner'].includes(session.role ?? '')
+      !['buyer', 'tenant', 'owner', 'broker', 'builder'].includes(
+        session.role ?? '',
+      )
     )
       return null;
     return { userId: session.userId, role: session.role as DashboardRole };

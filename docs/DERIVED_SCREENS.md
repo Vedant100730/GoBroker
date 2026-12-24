@@ -11,6 +11,7 @@ The following screens have no design export in `docs/design/`. Their layouts sho
 - Seeker saved properties, connected enquiry threads with owner replies, visit requests with owner responses, notification centre, and account settings.
 - Owner listing wizard, sample media management, preview, submitted listings with Pending Review status, connected enquiries, visit calendar, and edit listing.
 - Guest save/enquiry/visit prompts return to the same property after demo sign-in. Mock buyer and owner changes stay in memory for the active app session, as required by section 9.
+- Broker / Agent and Builder role selection is enabled without an approval step in the frontend demo. They use the listing-provider workspace pending backend role and permission enforcement.
 - Responsive layouts outside the supplied desktop frames and W1-m mobile login.
 
 ## Phase 7 handover status
@@ -21,6 +22,8 @@ The following screens have no design export in `docs/design/`. Their layouts sho
 - The current proposed mobile tabs and derived screens above remain pending design/product approval.
 
 ## Admin
+
+The admin panel is routed inside the same web frontend at `/admin`; it shares the website origin and development port. It retains a separate staff login and admin-specific page layout.
 
 These screens follow the admin shell established by A2 and are ready for design approval:
 

@@ -6,8 +6,17 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { AdminApp } from './AdminApp';
 import { setMockMode, setSimulatedLatency } from '@gobroker/shared';
+
+function renderAdmin(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AdminApp />
+    </MemoryRouter>,
+  );
+}
 
 afterEach(() => {
   cleanup();
@@ -19,7 +28,7 @@ afterEach(() => {
 
 describe('admin entry and access', () => {
   it('shows the admin login form and validation feedback', async () => {
-    render(<AdminApp />);
+    renderAdmin('/admin/login');
     expect(
       screen.getByRole('heading', { name: 'GoBroker Admin' }),
     ).toBeTruthy();
@@ -34,8 +43,7 @@ describe('admin entry and access', () => {
   });
 
   it('protects dashboard routes when the demo session is missing', async () => {
-    window.history.pushState({}, '', '/dashboard');
-    render(<AdminApp />);
+    renderAdmin('/admin/dashboard');
     await waitFor(() =>
       expect(
         screen.getByRole('heading', { name: 'GoBroker Admin' }),
@@ -55,8 +63,7 @@ describe('admin entry and access', () => {
         role: 'admin',
       }),
     );
-    window.history.pushState({}, '', '/users');
-    render(<AdminApp />);
+    renderAdmin('/admin/users');
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not load sample data',
     );

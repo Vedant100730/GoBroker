@@ -519,6 +519,12 @@ export function ActivityScreen() {
 
 export function OwnerHomeScreen() {
   const { session } = useAppSession();
+  const workspaceTitle =
+    session?.role === 'broker'
+      ? 'Broker / Agent dashboard'
+      : session?.role === 'builder'
+        ? 'Builder dashboard'
+        : 'Owner dashboard';
   const [listings, setListings] = useState<OwnerListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -551,7 +557,7 @@ export function OwnerHomeScreen() {
   ).length;
   return (
     <ScreenFrame contentStyle={screen.content}>
-      <AppHeader title="Owner dashboard" />
+      <AppHeader title={workspaceTitle} />
       <Heading
         title={`Hello, ${session?.displayName ?? 'Owner'}`}
         subtitle="Manage your listings and respond to seekers."
@@ -716,8 +722,10 @@ export function ProfileScreen() {
           <UserRound color={colors.primary} size={26} />
         </View>
         <Text style={screen.sectionTitle}>
-          {session?.role === 'owner'
-            ? 'Owner account'
+          {session?.role === 'owner' ||
+          session?.role === 'broker' ||
+          session?.role === 'builder'
+            ? `${session.role === 'owner' ? 'Owner' : session.role === 'broker' ? 'Broker / Agent' : 'Builder'} account`
             : 'Buyer / tenant account'}
         </Text>
         <Text style={screen.muted}>GoBroker demo app</Text>
@@ -728,10 +736,18 @@ export function ProfileScreen() {
         onPress={() => rootNavigationRef.navigate('Notifications')}
       />
       <Button
-        title={session?.role === 'owner' ? 'My listings' : 'My enquiries'}
+        title={
+          session?.role === 'owner' ||
+          session?.role === 'broker' ||
+          session?.role === 'builder'
+            ? 'My listings'
+            : 'My enquiries'
+        }
         variant="outline"
         onPress={() =>
-          session?.role === 'owner'
+          session?.role === 'owner' ||
+          session?.role === 'broker' ||
+          session?.role === 'builder'
             ? rootNavigationRef.navigate('Main')
             : rootNavigationRef.navigate('Enquiries')
         }
@@ -960,7 +976,10 @@ function ActivityList({
   ownerTab?: boolean;
 }) {
   const { session } = useAppSession();
-  const ownerView = session?.role === 'owner';
+  const ownerView =
+    session?.role === 'owner' ||
+    session?.role === 'broker' ||
+    session?.role === 'builder';
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [visits, setVisits] = useState<VisitRequest[]>([]);
   const [loading, setLoading] = useState(true);

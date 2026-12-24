@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
-  BrowserRouter,
   Link,
   Navigate,
   Route,
@@ -24,8 +23,8 @@ import {
   X,
 } from 'lucide-react';
 import { formatInr, mockAdminService, mockAuthService } from '@gobroker/shared';
-import logoMarkUrl from '../../../docs/design/assets/logo-mark.svg?url';
-import heroUrl from '../../../docs/design/assets/hero.png?url';
+import logoMarkUrl from '../../../../../docs/design/assets/logo-mark.svg?url';
+import heroUrl from '../../../../../docs/design/assets/hero.png?url';
 
 type AdminRole = 'admin' | 'moderator';
 interface AdminSession {
@@ -56,49 +55,49 @@ const menu = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    href: '/dashboard',
+    href: '/admin/dashboard',
     icon: Grid2X2,
     roles: ['admin', 'moderator'],
   },
   {
     id: 'users',
     label: 'Users',
-    href: '/users',
+    href: '/admin/users',
     icon: Users,
     roles: ['admin'],
   },
   {
     id: 'moderation',
     label: 'Listing moderation',
-    href: '/moderation',
+    href: '/admin/moderation',
     icon: Home,
     roles: ['admin', 'moderator'],
   },
   {
     id: 'reports',
     label: 'Reports',
-    href: '/reports',
+    href: '/admin/reports',
     icon: Flag,
     roles: ['admin', 'moderator'],
   },
   {
     id: 'taxonomy',
     label: 'Taxonomy',
-    href: '/taxonomy',
+    href: '/admin/taxonomy',
     icon: Grid2X2,
     roles: ['admin'],
   },
   {
     id: 'content',
     label: 'Content',
-    href: '/content',
+    href: '/admin/content',
     icon: FileText,
     roles: ['admin'],
   },
   {
     id: 'audit',
     label: 'Audit log',
-    href: '/audit',
+    href: '/admin/audit',
     icon: Clock3,
     roles: ['admin', 'moderator'],
   },
@@ -129,7 +128,7 @@ function AdminLogin() {
         role: user.activeRole,
       };
       localStorage.setItem(sessionKey, JSON.stringify(session));
-      navigate('/dashboard', { replace: true });
+      navigate('/admin/dashboard', { replace: true });
     } catch {
       setError('Unable to sign in with those details.');
     } finally {
@@ -194,11 +193,11 @@ function AdminLayout({
   const [search, setSearch] = useState('');
   const logout = () => {
     localStorage.removeItem(sessionKey);
-    navigate('/login', { replace: true });
+    navigate('/admin/login', { replace: true });
   };
   const goSearch = (event: FormEvent) => {
     event.preventDefault();
-    navigate(`/users?q=${encodeURIComponent(search)}`);
+    navigate(`/admin/users?q=${encodeURIComponent(search)}`);
   };
   const visibleMenu = menu.filter((item) =>
     item.roles.some((role: string) => role === session.role),
@@ -206,7 +205,7 @@ function AdminLayout({
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="admin-sidebar-brand" to="/dashboard">
+        <Link className="admin-sidebar-brand" to="/admin/dashboard">
           <strong>GoBroker</strong>
           <span>ADMIN PANEL</span>
         </Link>
@@ -423,7 +422,7 @@ function DashboardScreen() {
             {pending.slice(0, 3).map((item, index) => (
               <tr key={item.id}>
                 <td>
-                  <Link to={`/moderation/${item.id}`}>{item.title}</Link>
+                  <Link to={`/admin/moderation/${item.id}`}>{item.title}</Link>
                 </td>
                 <td>Sample owner {index + 1}</td>
                 <td>{index === 2 ? 'Yesterday' : 'Today'}</td>
@@ -434,7 +433,7 @@ function DashboardScreen() {
             ))}
           </tbody>
         </table>
-        <Link className="admin-view-all" to="/moderation">
+        <Link className="admin-view-all" to="/admin/moderation">
           Open moderation queue
           <ChevronRight size={15} />
         </Link>
@@ -711,7 +710,7 @@ function UsersScreen() {
           {users.map((user) => (
             <tr key={user.id}>
               <td>
-                <Link to={`/users/${user.id}`}>{user.name}</Link>
+                <Link to={`/admin/users/${user.id}`}>{user.name}</Link>
               </td>
               <td>{user.email}</td>
               <td>{user.role}</td>
@@ -793,7 +792,10 @@ function UserDetailScreen() {
     );
   return (
     <>
-      <button className="admin-back-link" onClick={() => navigate('/users')}>
+      <button
+        className="admin-back-link"
+        onClick={() => navigate('/admin/users')}
+      >
         ← Back to users
       </button>
       <PageHeading title={user.name} subtitle="Sample user account details" />
@@ -883,7 +885,7 @@ function ModerationScreen() {
           {items.map((item) => (
             <tr key={item.id}>
               <td>
-                <Link to={`/moderation/${item.id}`}>{item.title}</Link>
+                <Link to={`/admin/moderation/${item.id}`}>{item.title}</Link>
               </td>
               <td>{item.purpose}</td>
               <td>{item.locality}</td>
@@ -927,7 +929,7 @@ function ListingReviewScreen() {
           empty={!resource.loading && !resource.error}
           onRetry={() => void resource.reload()}
         >
-          <Link to="/moderation">Return to moderation</Link>
+          <Link to="/admin/moderation">Return to moderation</Link>
         </AdminDataState>
       </>
     );
@@ -963,7 +965,7 @@ function ListingReviewScreen() {
     <>
       <button
         className="admin-back-link"
-        onClick={() => navigate('/moderation')}
+        onClick={() => navigate('/admin/moderation')}
       >
         ← Back to moderation queue
       </button>
@@ -1072,7 +1074,7 @@ function ReportsScreen() {
             <tr key={report.id}>
               <td className="capitalize">{report.reason}</td>
               <td>
-                <Link to={`/moderation/${report.propertyId}`}>
+                <Link to={`/admin/moderation/${report.propertyId}`}>
                   {report.propertyId}
                 </Link>
               </td>
@@ -1287,7 +1289,7 @@ function AdminContentRoute({ page }: { page: string }) {
     activeItem &&
     !activeItem.roles.some((role: string) => role === session.role)
   )
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/admin/dashboard" replace />;
   if (page === 'dashboard') return <DashboardScreen />;
   if (page === 'users') return <UsersScreen />;
   if (page === 'user-detail') return <UserDetailScreen />;
@@ -1301,7 +1303,7 @@ function AdminContentRoute({ page }: { page: string }) {
 
 function AdminShellRoute({ page }: { page: string }) {
   const session = readSession();
-  if (!session) return <Navigate to="/login" replace />;
+  if (!session) return <Navigate to="/admin/login" replace />;
   const active =
     page === 'user-detail'
       ? 'users'
@@ -1317,47 +1319,57 @@ function AdminShellRoute({ page }: { page: string }) {
 
 export function AdminApp() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Navigate to={readSession() ? '/dashboard' : '/login'} replace />
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            readSession() ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <AdminLogin />
-            )
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={<AdminShellRoute page="dashboard" />}
-        />
-        <Route path="/users" element={<AdminShellRoute page="users" />} />
-        <Route
-          path="/users/:id"
-          element={<AdminShellRoute page="user-detail" />}
-        />
-        <Route
-          path="/moderation"
-          element={<AdminShellRoute page="moderation" />}
-        />
-        <Route
-          path="/moderation/:id"
-          element={<AdminShellRoute page="listing-detail" />}
-        />
-        <Route path="/reports" element={<AdminShellRoute page="reports" />} />
-        <Route path="/taxonomy" element={<AdminShellRoute page="taxonomy" />} />
-        <Route path="/content" element={<AdminShellRoute page="content" />} />
-        <Route path="/audit" element={<AdminShellRoute page="audit" />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route
+        path="/admin"
+        element={
+          <Navigate
+            to={readSession() ? '/admin/dashboard' : '/admin/login'}
+            replace
+          />
+        }
+      />
+      <Route
+        path="/admin/login"
+        element={
+          readSession() ? (
+            <Navigate to="/admin/dashboard" replace />
+          ) : (
+            <AdminLogin />
+          )
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={<AdminShellRoute page="dashboard" />}
+      />
+      <Route path="/admin/users" element={<AdminShellRoute page="users" />} />
+      <Route
+        path="/admin/users/:id"
+        element={<AdminShellRoute page="user-detail" />}
+      />
+      <Route
+        path="/admin/moderation"
+        element={<AdminShellRoute page="moderation" />}
+      />
+      <Route
+        path="/admin/moderation/:id"
+        element={<AdminShellRoute page="listing-detail" />}
+      />
+      <Route
+        path="/admin/reports"
+        element={<AdminShellRoute page="reports" />}
+      />
+      <Route
+        path="/admin/taxonomy"
+        element={<AdminShellRoute page="taxonomy" />}
+      />
+      <Route
+        path="/admin/content"
+        element={<AdminShellRoute page="content" />}
+      />
+      <Route path="/admin/audit" element={<AdminShellRoute page="audit" />} />
+      <Route path="*" element={<Navigate to="/admin" replace />} />
+    </Routes>
   );
 }
